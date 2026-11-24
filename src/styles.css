@@ -2008,7 +2008,7 @@ footer span {
   }
 }
 
-/* 下メニュー: 5つにしたので文字を大きく */
+/* 下メニューの項目名を読みやすくする */
 @media (max-width: 900px) {
   .bottom-nav {
     overflow-x: visible;

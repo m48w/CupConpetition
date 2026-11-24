@@ -60,6 +60,7 @@ export type StoreErrorCode =
   | "INVALID_GROUPS"
   | "RESULT_LOCKED"
   | "PENALTIES_REQUIRED"
+  | "TBD_MATCH_CANNOT_START"
   | "INVALID_ORDER"
   | "GROUP_TOO_LARGE"
   | "GOALS_NOT_TRACKED"
@@ -699,6 +700,16 @@ export function createSqlStore(storage: DurableObjectStorage, defaultSampleData 
    */
   const commitMatch = (current: Match, next: Match, touchesResult: boolean, extra?: () => void) => {
     const all = readMatches();
+    if (
+      current.status === "SCHEDULED" &&
+      next.status === "LIVE" &&
+      (current.homeTeamId === TBD || current.awayTeamId === TBD)
+    ) {
+      throw new StoreError(
+        "a match cannot start until both teams are decided",
+        "TBD_MATCH_CANNOT_START",
+      );
+    }
     // 終わった試合の結果は、その結果でチームが決まる次の試合が始まったら変えられない。
     if (current.status === "FINISHED" && touchesResult) {
       const started = dependentsOf(current, all).find(isStarted);

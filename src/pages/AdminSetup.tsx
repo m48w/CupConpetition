@@ -23,6 +23,7 @@ import {
   TeamBadge,
   tracksScorers,
   type ConnectionState,
+  TBD,
   useGroupOrders,
   useTeams,
 } from "../features/tournament";
@@ -64,8 +65,13 @@ export function AdminSetup({
   const [cardFor, setCardFor] = useState<{ teamId: string; color: CardColor } | null>(null);
   const [goalError, setGoalError] = useState("");
   const closeScorer = useCallback(() => setScorerFor(null), []);
+  const selectableMatches = matches.filter(
+    (match) => match.homeTeamId !== TBD && match.awayTeamId !== TBD,
+  );
   const selected =
-    matches.find((match) => match.id === selectedId) ?? matches.find(isOnPitch) ?? matches[0];
+    selectableMatches.find((match) => match.id === selectedId) ??
+    selectableMatches.find(isOnPitch) ??
+    selectableMatches[0];
   const offline = connection !== "live";
   const currentTeams = useTeams();
   const groupOrders = useGroupOrders();

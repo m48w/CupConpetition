@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Match, Stage, Team } from "../../../types";
 import { formatTime } from "../../../utils/format";
-import { stageLabel } from "../../tournament";
+import { stageLabel, TBD } from "../../tournament";
 
 type StatusFilter = "UNFINISHED" | "ALL" | "NOT_STARTED" | "PLAYING" | "FINISHED";
 
@@ -45,6 +45,8 @@ export function MatchPicker({
   const shown = [...matches]
     .filter(
       (match) =>
+        match.homeTeamId !== TBD &&
+        match.awayTeamId !== TBD &&
         (court === "ALL" || String(match.court) === court) &&
         (stage === "ALL" || match.stage === stage) &&
         matchesStatus(match, status),
@@ -53,7 +55,10 @@ export function MatchPicker({
       (a, b) => Date.parse(a.scheduledStart) - Date.parse(b.scheduledStart) || a.court - b.court,
     );
   // 絞り込みで見えなくなっても、選んでいる試合は一覧に残す（select の表示がずれないように）。
-  const selected = matches.find((match) => match.id === selectedId);
+  const selected = matches.find(
+    (match) =>
+      match.id === selectedId && match.homeTeamId !== TBD && match.awayTeamId !== TBD,
+  );
   if (selected && !shown.includes(selected)) shown.unshift(selected);
 
   return (
@@ -97,10 +102,14 @@ export function MatchPicker({
         aria-label="Match"
         className="match-picker-select"
         value={selectedId ?? ""}
-        disabled={matches.length === 0}
+        disabled={shown.length === 0}
         onChange={(event) => onSelect(event.target.value)}
       >
-        {matches.length === 0 && <option value="">No matches yet</option>}
+        {shown.length === 0 && (
+          <option value="">
+            {matches.length === 0 ? "No matches yet" : "No matches available"}
+          </option>
+        )}
         {shown.map((match) => (
           <option key={match.id} value={match.id}>
             {formatTime(match.scheduledStart)} · Court {match.court} ·{" "}

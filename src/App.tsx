@@ -28,7 +28,7 @@ import type { MessageKey } from "./i18n/messages";
 import { useI18n } from "./i18n/useI18n";
 import type { Match, SessionInfo } from "./types";
 
-/** `mobile: true` の5つだけをスマホの下メニューに出す。PCの左メニューには全部出す。 */
+/** `mobile: true` の項目をスマホの下メニューに出す。PCの左メニューには全部出す。 */
 const navItems: { to: string; label: MessageKey; icon: string; mobile: boolean }[] = [
   { to: "/", label: "nav.home", icon: "⌂", mobile: true },
   { to: "/matches", label: "nav.matches", icon: "▦", mobile: true },
@@ -176,7 +176,7 @@ function App() {
             {session && (
               <>
                 <NavLink to="/admin/dashboard" className="nav-item admin-link">
-                  ⚙ Console
+                  ✎ Edit
                 </NavLink>
                 {session.role === "superadmin" && (
                   <NavLink to="/admin/registrations" className="nav-item admin-link">
@@ -279,6 +279,15 @@ function App() {
               {t(item.label)}
             </NavLink>
           ))}
+        {session && (
+          <NavLink
+            to="/admin/dashboard"
+            className={({ isActive }) => [isActive && "active"].filter(Boolean).join(" ")}
+          >
+            <span>✎</span>
+            Edit
+          </NavLink>
+        )}
       </nav>
       <footer>Copyright © 2026 M48W</footer>
     </div>
