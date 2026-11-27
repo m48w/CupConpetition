@@ -5,7 +5,7 @@ import { createLoginAttempts, type LoginAttempts } from "./attempts";
 import { readIdentity } from "./auth";
 import { jsonResponse } from "./http";
 import { handleLogin } from "./login";
-import { ContactPairRegistrationVerification, RegistrationStore } from "./registration";
+import { RegistrationStore } from "./registration";
 import { createSqlStore, type Store } from "./store";
 
 const serialize = (state: TournamentState) =>
@@ -14,7 +14,6 @@ const serialize = (state: TournamentState) =>
 export class TournamentRoom extends DurableObject<Env> {
   private readonly store: Store;
   private readonly registrations: RegistrationStore;
-  private readonly registrationVerification: ContactPairRegistrationVerification;
   private readonly attempts: LoginAttempts;
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -25,7 +24,6 @@ export class TournamentRoom extends DurableObject<Env> {
       (callback) => ctx.storage.transactionSync(callback),
       { limitsEnabled: env.REGISTRATION_LIMITS !== "off" },
     );
-    this.registrationVerification = new ContactPairRegistrationVerification(this.registrations);
     this.attempts = createLoginAttempts(ctx.storage.sql);
     // Answered by the runtime without waking the object, so client heartbeats stay free.
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
@@ -45,7 +43,6 @@ export class TournamentRoom extends DurableObject<Env> {
       readIdentity(request.headers),
       (state) => this.broadcast(state),
       this.registrations,
-      this.registrationVerification,
       { testTools: this.env.APP_ENV === "staging" },
     );
   }

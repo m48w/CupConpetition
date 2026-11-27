@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Cross Test Cases / 相互テスト書
 
-- **Version / 版**: 1.6.0 (2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
+- **Version / 版**: 1.7.0 (2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
 - **Date / 作成日**: 2026-11-07
 - **Target / 対象**: Velocity Cup 2026 web app (public pages, team & player registration, admin console) / 大会Webアプリ（公開ページ・チーム登録・選手登録・管理画面）
 - **Related / 関連文書**: `docs/仕様書.md`, `docs/試合進行_仕様書.md`, `docs/得点者_仕様書.md`, `docs/グループ分け_仕様書.md`
@@ -55,7 +55,7 @@ Run the phases in this order. Phases 3–5 depend on the data made in earlier ph
 | Phase / フェーズ | Sections / 章 | Who / だれが | Data changes / データの変更 |
 |---|---|---|---|
 | 1 | A, B, C, D, E | All testers / 全員 | Each tester registers their own test team. / 各自テストチームを登録する |
-| 2 | F, G | Super Admin tester + Sub Admin testers / Super Admin 担当と Sub Admin 担当 | Edits registrations / 登録データを編集する |
+| 2 | F, G | Super Admin tester + Sub Admin testers / Super Admin 担当と Sub Admin 担当 | Signs in, downloads CSV / ログイン・CSV |
 | 3 | H | **Super Admin tester only** / **Super Admin 担当だけ** | Makes groups and the schedule / グループと試合を作る |
 | 4 | I, J, K, L, M, N, O | All testers (admin cases: assigned testers) / 全員（管理画面のケースは担当者） | Plays matches / 試合を進める |
 | 5 | P, Q, R, S, T, U | Assigned testers / 担当者 | Random results, reset / ランダム結果・リセット |
@@ -102,47 +102,45 @@ Run the phases in this order. Phases 3–5 depend on the data made in earlier ph
 
 ### C. Team registration / チーム登録
 
-Preconditions: use made-up data only. Prepare a small logo image (PNG/JPEG/WebP, under 1 MB) and one file over 1 MB. / 前提: 架空のデータだけ使う。小さいロゴ画像（PNG・JPEG・WebP、1 MB 未満）と、1 MB を超える画像を用意する。
+Preconditions: use made-up data only. Prepare 2 small logo images (PNG/JPEG/WebP, under 1 MB) and one file over 1 MB. / 前提: 架空のデータだけ使う。小さいロゴ画像（PNG・JPEG・WebP、1 MB 未満）を2つと、1 MB を超える画像を用意する。
 
 | ID | Steps / 手順 | Expected / 期待結果 | Device | Result / 結果 | Note / メモ |
 |---|---|---|---|---|---|
-| C-01 | Open the team registration page.<br>チーム登録画面を開く。 | The form, the event logo and the registered count (for example "12 / 40 teams registered") are shown.<br>フォーム・大会ロゴ・登録数（例: 「12 / 40 teams registered」）が出る。 | All | | |
+| C-01 | Open the team registration page.<br>チーム登録画面を開く。 | Only the form (and the event logo in the header). **No** text above the form (no explanation, no "12 / 40 teams registered", no deadline). Switch "More than one team" is off. Fields: Team name, Leader name, Phone number, Email address, logo.<br>フォームだけ（ヘッダーに大会ロゴ）。フォームの上に**文字が無い**（説明・登録数・締め切り無し）。スイッチ「More than one team」はオフ。欄は Team name・Leader name・Phone number・Email address・ロゴ。 | All | | |
 | C-02 | Press the submit button with all fields empty.<br>全部空のまま送信する。 | It is not sent. Required fields are shown as errors.<br>送信されない。必須の項目がエラーになる。 | All | | |
 | C-03 | Enter an e-mail without "@" (for example `test.example.com`).<br>「@」の無いメールを入れる。 | An error is shown. It is not sent.<br>エラーが出る。送信されない。 | PC | | |
 | C-04 | Enter letters in the phone field (for example `abc`).<br>電話番号に文字を入れる。 | An error is shown. It is not sent.<br>エラーが出る。送信されない。 | PC | | |
 | C-05 | Choose a logo file over 1 MB, or a PDF/GIF file.<br>1 MB を超える画像、または PDF・GIF を選ぶ。 | It is refused with a message (format or size).<br>メッセージが出て受け付けない（形式・サイズ）。 | PC | | |
 | C-06 | Choose a valid logo.<br>正しいロゴを選ぶ。 | A preview of the logo is shown.<br>ロゴのプレビューが出る。 | All | | |
-| C-07 | Fill in: Club name `QA Club <your initials>`, one team name, representative name, `<you>@example.com`, phone `0900000xxxx`, logo. Submit.<br>クラブ名 `QA Club <イニシャル>`、チーム名1つ、代表者名、`<名前>@example.com`、電話 `0900000xxxx`、ロゴを入れて送信する。 | The complete page shows the registered team. Write the e-mail and phone in your note (needed in D).<br>完了画面に登録したチームが出る。メールと電話番号をメモしておく（D で使う）。 | All | | |
+| C-07 | Switch off: Team name `QA Solo <your initials>`, leader name, phone `0900000xxxx`, `<you>@example.com`, logo. Submit.<br>スイッチはオフのまま、チーム名 `QA Solo <イニシャル>`、Leader 名、電話、メール、ロゴを入れて送信する。 | The complete page shows Club = the team name, Team, Leader and the logo. There is **no** "Register players" button.<br>完了画面に Club（＝チーム名）・Team・Leader・ロゴが出る。「Register players」ボタンは**無い**。 | All | | |
 | C-08 | Register again with the **same team name**.<br>**同じチーム名**でもう一度登録する。 | It is refused: the team name is already registered. Nothing is registered.<br>「登録済み」で断られる。何も登録されない。 | PC | | |
-| C-09 | Choose "multiple teams", press "＋" to add 2 more team names (3 in total), and submit with the same club, e-mail and phone.<br>「複数チーム」を選び、「＋」でチーム名を2つ足して（計3つ）、同じクラブ・メール・電話で送信する。 | All 3 teams are shown on the complete page. Only one logo was needed.<br>完了画面に3チームとも出る。ロゴは1つだけで済む。 | PC | | |
-| C-10 | Multiple teams: make two of the names the same and submit.<br>複数チームで、チーム名を2つ同じにして送信する。 | It is refused and **none** of the teams is registered.<br>断られて、**どのチームも**登録されない。 | PC | | |
-| C-11 | Register a new team under an existing club name with a **different** logo.<br>既にあるクラブ名で、**別の**ロゴを付けて新しいチームを登録する。 | The team is registered. The club logo is **not** replaced by the new image.<br>チームは登録される。クラブのロゴは新しい画像に**変わらない**。 | PC | | |
-| C-12 | Enter spaces before/after the e-mail and capital letters (for example `  QA@Example.com `).<br>メールの前後に空白、大文字を入れる。 | Registration succeeds. (In D, verification with `qa@example.com` works.)<br>登録できる（D で `qa@example.com` でも確認できる）。 | PC | | |
-| C-13 | Check the Home page and the registration page after registering.<br>登録後に Home と登録画面を見る。 | The registered count has increased.<br>登録数が増えている。 | PC | | |
-| C-14 | Enter a 121-character club name.<br>121文字のクラブ名を入れる。 | It is refused (max 120 characters).<br>断られる（120文字まで）。 | PC | | |
+| C-09 | Turn on "More than one team". Check the fields. Press "＋" to add 2 more team names (3 in total). Enter Club name `QA Club <initials>`, one logo, and submit.<br>「More than one team」をオン。欄を見る。「＋」でチーム名を2つ足して（計3つ）、Club name `QA Club <イニシャル>`、ロゴ1つで送信する。 | Club name appears; a second switch "A logo for each team" appears (off). All 3 teams are on the complete page with one shared logo.<br>Club name の欄と2つ目のスイッチ「A logo for each team」（オフ）が出る。完了画面に3チーム、ロゴは共通の1つ。 | All | | |
+| C-10 | More than one team: make two of the names the same and submit.<br>複数チームで、チーム名を2つ同じにして送信する。 | It is refused and **none** of the teams is registered.<br>断られて、**どのチームも**登録されない。 | PC | | |
+| C-11 | Turn on both switches. Check that a "Logo" button is next to each team name and the shared logo field is gone. Submit with a logo for only 1 of 2 teams.<br>両方オン。各チーム名の横に「Logo」ボタンがあり、共通のロゴ欄が消えることを見る。2チームのうち1つだけロゴを選んで送信する。 | "Please choose a logo for every team." Nothing is registered.<br>「Please choose a logo for every team.」。何も登録されない。 | All | | |
+| C-12 | Choose a **different** logo for each of the 2 teams and submit.<br>2チームそれぞれに**違う**ロゴを選んで送信する。 | Both teams are registered. On the Teams page each team shows its own logo.<br>2チームとも登録。Teams で各チームが自分のロゴで出る。 | All | | |
+| C-13 | Turn "More than one team" off again after adding names.<br>名前を足したあと「More than one team」をオフに戻す。 | Only the first team name stays; Club name and the second switch disappear.<br>最初のチーム名だけ残り、Club name と2つ目のスイッチが消える。 | PC | | |
+| C-14 | Enter a 121-character team name.<br>121文字のチーム名を入れる。 | It is refused (max 120 characters).<br>断られる（120文字まで）。 | PC | | |
 | C-15 | Enter `<script>alert(1)</script>` as a team name and register it. Open the Teams page.<br>チーム名に `<script>alert(1)</script>` を入れて登録し、Teams を開く。 | The text is shown as plain text. No pop-up appears.<br>文字としてそのまま出る。ポップアップは出ない。 | PC | | |
-| C-16 | (Production only — Skip on test site) 41st team / after 2026-12-06 23:59:59 JST.<br>（本番だけ。テスト環境では Skip）41チーム目・締め切り後。 | "Registration is full" / "Registration is closed" and no form.<br>「満員」「締め切り」と出てフォームが出ない。 | — | Skip | Test site has limits off. / テスト環境は制限なし |
+| C-16 | (Production only — Skip on test site) 41st team / after 2026-12-06 23:59:59 JST. Also open `/registration/20261220/verify` and `/members`.<br>（本番だけ。テスト環境では Skip）41チーム目・締め切り後。`/verify`・`/members` も開く。 | "Registration is full" / "Registration is closed" and no form. `/verify` and `/members` go to the form page.<br>「満員」「締め切り」と出てフォームが出ない。`/verify`・`/members` はフォームの画面へ移動する。 | — | Skip | Test site has limits off. / テスト環境は制限なし |
 
-### D. Player registration / 選手登録
+### D. Player registration by Admin (Teams dialog) / Admin による選手登録（Teams のダイアログ）
 
-Precondition: the team you registered in C-07. / 前提: C-07 で登録したチーム。
+Precondition: your team from C-07. Sign in as `subadmin1` or `superadmin` in the same browser, then open the public Teams page. / 前提: C-07 のチーム。同じブラウザーで `subadmin1` か `superadmin` でログインしてから、公開の Teams ページを開く。
 
 | ID | Steps / 手順 | Expected / 期待結果 | Device | Result / 結果 | Note / メモ |
 |---|---|---|---|---|---|
-| D-01 | From the registration page, go to player registration (verify page).<br>登録画面から選手登録（確認画面）へ進む。 | "Verify your team" with e-mail and phone fields.<br>「Verify your team」とメール・電話番号の欄が出る。 | All | | |
-| D-02 | Enter the right e-mail and a **wrong** phone number.<br>正しいメールと**違う**電話番号を入れる。 | Verification fails. The message does not tell which one was wrong.<br>確認できない。どちらが違うかは出ない。 | PC | | |
-| D-03 | Enter the e-mail and phone from C-07.<br>C-07 のメールと電話番号を入れる。 | Verification succeeds and the player page opens for your team. The URL does not contain the e-mail or phone.<br>確認でき、選手登録画面が開く。URL にメールや電話番号が入っていない。 | All | | |
-| D-04 | Verify with the contact used for 3 teams (C-09).<br>3チームで使った連絡先（C-09）で確認する。 | "Choose your team" is shown with the 3 teams. Choose one and continue.<br>「Choose your team」に3チーム出る。1つ選んで進める。 | PC | | |
-| D-05 | Check the player form.<br>選手の入力欄を見る。 | 11 rows. Player Name and Back Number side by side.<br>11行。Player Name と Back Number が横に並ぶ。 | All | | |
-| D-06 | Enter 3 players with back numbers 1, 2, 3 and submit.<br>背番号1・2・3で3人入れて送信する。 | Registration complete. Returning to the page shows 3 registered players and 8 empty rows.<br>完了。戻ると登録済み3人、空き8行。 | All | | |
-| D-07 | Enter a player with back number 1 again (same team).<br>同じチームで背番号1をもう一度入れる。 | It is refused (duplicate back number). Nothing is registered.<br>断られる（背番号の重複）。何も登録されない。 | PC | | |
-| D-08 | In one submit, enter two new players with the same back number.<br>1回の送信で、同じ背番号の2人を入れる。 | It is refused and **neither** player is registered.<br>断られて、**どちらも**登録されない。 | PC | | |
-| D-09 | Enter a negative back number (-1) or a decimal (1.5).<br>マイナス（-1）や小数（1.5）の背番号を入れる。 | It is refused.<br>断られる。 | PC | | |
-| D-10 | Fill all remaining rows to reach 11 players.<br>残りの行を全部入れて11人にする。 | 11 players are registered. No more rows can be entered.<br>11人登録できる。もう入力できない。 | PC | | |
-| D-11 | Use the same back number in **another** team.<br>**別のチーム**で同じ背番号を使う。 | It is allowed.<br>登録できる。 | PC | | |
-| D-12 | Check that registered players cannot be edited or deleted on this page.<br>登録済みの選手をこの画面で直せない・消せないことを見る。 | No edit/delete button for registered players.<br>登録済みの選手に編集・削除のボタンが無い。 | PC | | |
-| D-13 | Wrong contact 6 times in a row within 15 minutes (do this **last**, it locks your connection for 15 minutes).<br>15分以内に6回続けて間違える（**最後に**行う。15分間確認できなくなる）。 | The 6th try is refused with a "too many attempts" message.<br>6回目は「試行回数が多すぎる」と断られる。 | PC | | |
-| D-14 | Open the Teams page and select your team.<br>Teams を開き、自分のチームを選ぶ。 | The logo, team name and player names with back numbers are shown. **E-mail and phone are not shown.**<br>ロゴ・チーム名・選手名と背番号が出る。**メールと電話番号は出ない。** | All | | |
+| D-01 | Signed **out**: open Teams and your team.<br>ログア**ウト**中に Teams で自分のチームを開く。 | Logo, name and players only. **No** Edit switch, **no** leader / phone / e-mail.<br>ロゴ・名前・選手だけ。Edit スイッチも Leader・電話・メールも**出ない**。 | All | | |
+| D-02 | Signed in as `subadmin1`: open the same team.<br>`subadmin1` でログインして同じチームを開く。 | Under the logo: Leader, Phone, Email. An "Edit" switch (off) is next to "×".<br>ロゴの下に Leader・Phone・Email。「×」の横に「Edit」スイッチ（オフ）。 | All | | |
+| D-03 | Turn on Edit.<br>Edit をオンにする。 | Left: logo with "Change logo", Club name, Team name, Leader name, Phone, Email. Right: 11 player rows (name + number), Save, Cancel. SubAdmin: **no** "Delete team".<br>左: ロゴと「Change logo」、Club name・Team name・Leader name・Phone・Email。右: 選手11行（名前・番号）、Save・Cancel。SubAdmin には「Delete team」が**無い**。 | All | | |
+| D-04 | Enter 3 players (numbers 1, 2, 3) and Save.<br>3人（背番号1・2・3）入れて Save。 | Saved. Edit turns off. The 3 players appear in the list and on the public Teams page (after reload, signed out too).<br>保存され、Edit がオフに戻る。一覧と公開の Teams（ログアウトして再読み込みしても）に3人出る。 | All | | |
+| D-05 | Edit again: change a player's name and swap numbers 1 and 2. Save.<br>もう一度 Edit: 選手名を変え、背番号1と2を入れ替えて Save。 | Saved without errors.<br>エラーなく保存される。 | PC | | |
+| D-06 | Two players with the same number in one save.<br>1回の保存で、同じ背番号の2人。 | Refused (duplicate). Nothing is changed.<br>断られる（重複）。何も変わらない。 | PC | | |
+| D-07 | Negative (-1) or decimal (1.5) number, or a name without a number.<br>マイナス・小数の背番号、番号の無い名前。 | Refused with a message.<br>メッセージが出て断られる。 | PC | | |
+| D-08 | As `subadmin1`, clear a row of an existing player and Save.<br>`subadmin1` で今いる選手の行を空にして Save。 | "Only the Super Admin can delete players." Nothing is changed.<br>「Only the Super Admin can delete players.」。何も変わらない。 | PC | | |
+| D-09 | As `superadmin`, clear that row and Save.<br>`superadmin` でその行を空にして Save。 | The player is deleted.<br>その選手が消える。 | PC | | |
+| D-10 | (After phase 4) As `superadmin`, try to delete a player who scored a goal or got a card.<br>（フェーズ4の後）`superadmin` で、得点・カードの記録がある選手を消す。 | Refused: the player has goals or cards. Nothing is changed.<br>断られる（得点・カードの記録がある）。何も変わらない。 | PC | | |
+| D-11 | Change the club name, team name, leader / phone / e-mail and logo. Save.<br>クラブ名・チーム名・連絡先・ロゴを変えて Save。 | Saved. New name and logo appear on Teams. The club name changes for all teams of the club; the logo only for this team. (After phase 3, the new name and logo also appear on Matches/Groups.)<br>保存。Teams に新しい名前とロゴ。クラブ名は同じクラブの全チームで変わり、ロゴはこのチームだけ。（フェーズ3の後は Matches・Groups にも反映） | PC | | |
+| D-12 | As `superadmin`, "Delete team" → "Yes, delete team" on a test team (not in a group). Then try on a team in a group (after phase 3).<br>`superadmin` でテストチーム（グループに入っていない）を「Delete team」→「Yes, delete team」。フェーズ3の後、グループのチームでも試す。 | The test team disappears from Teams. The team in a group is refused (in a group).<br>テストチームは Teams から消える。グループのチームは断られる。 | PC | | |
 
 ### E. Teams page / Teams 画面
 
@@ -165,24 +163,18 @@ Precondition: the team you registered in C-07. / 前提: C-07 で登録したチ
 | F-02 | Sign in with a wrong password.<br>違うパスワードでログインする。 | "Invalid" message. Not signed in.<br>エラーが出る。ログインできない。 | PC | | |
 | F-03 | Same username: wrong password 5 times in a row, then the correct one.<br>同じユーザー名で5回続けて間違え、そのあと正しく入れる。 | Sign-in is blocked for 60 seconds, then works again.<br>60秒間ログインできない。そのあとはできる。 | PC | | |
 | F-04 | Sign in as `superadmin`. Try `  SuperAdmin ` (spaces and capitals).<br>`superadmin` でログイン。`  SuperAdmin `（空白・大文字）でも試す。 | Both work. The console shows "ALL COURTS · superadmin".<br>どちらもログインできる。「ALL COURTS · superadmin」と出る。 | PC | | |
-| F-05 | Sign in as `subadmin1`.<br>`subadmin1` でログイン。 | "COURT 1 · subadmin1". Only Court 1 matches can be chosen. No group, announcement, reset, test-tool or registration sections.<br>「COURT 1 · subadmin1」。Court 1 の試合だけ選べる。グループ・お知らせ・リセット・テストツール・登録管理は出ない。 | PC, iPad | | |
-| F-06 | As `subadmin1`, open `/20261220/admin/registrations`.<br>`subadmin1` で `/20261220/admin/registrations` を開く。 | "Super Admin access required". No contact data is shown.<br>「Super Admin access required」。連絡先は出ない。 | PC | | |
+| F-05 | Sign in as `subadmin1`.<br>`subadmin1` でログイン。 | "COURT 1 · subadmin1". Only Court 1 matches can be chosen. No group, announcement, reset, test-tool or CSV sections.<br>「COURT 1 · subadmin1」。Court 1 の試合だけ選べる。グループ・お知らせ・リセット・テストツール・CSV は出ない。 | PC, iPad | | |
+| F-06 | Open `/20261220/admin/registrations` (signed in).<br>ログイン中に `/20261220/admin/registrations` を開く。 | 404 page (the page was removed). There is no "Team registrations" in the side menu.<br>404（画面は廃止）。サイドメニューに「Team registrations」は無い。 | PC | | |
 | F-07 | Press "Sign out".<br>「Sign out」を押す。 | Back to the sign-in page. Opening `/20261220/admin/dashboard` again asks you to sign in.<br>ログイン画面に戻る。`/20261220/admin/dashboard` を開くとログインを求められる。 | PC | | |
 | F-08 | Open `/20261220/admin/unknown` while signed in, and while signed out.<br>ログイン中・ログアウト中に `/20261220/admin/unknown` を開く。 | Signed in: 404 page. Signed out: sign-in page.<br>ログイン中は 404、ログアウト中はログイン画面。 | PC | | |
 | F-09 | Open `/superadmin` and `/subadmin`.<br>`/superadmin` と `/subadmin` を開く。 | Both move to `/20261220/admin`.<br>どちらも `/20261220/admin` に移動する。 | PC | | |
 
-### G. Team registrations (Super Admin) / 登録管理（Super Admin）
+### G. Registration data (Super Admin) / 登録データ（Super Admin）
 
 | ID | Steps / 手順 | Expected / 期待結果 | Device | Result / 結果 | Note / メモ |
 |---|---|---|---|---|---|
-| G-01 | Open "Team registrations" in the side menu.<br>サイドメニューの「Team registrations」を開く。 | Clubs with their teams, representative, e-mail, phone, registered date (JST) and members.<br>クラブとチーム・代表者・メール・電話・登録日時（JST）・選手が出る。 | PC | | |
-| G-02 | "Edit team": change the team name and contact, then "Save changes".<br>「Edit team」でチーム名と連絡先を変えて「Save changes」。 | Saved. The new name appears on the Teams page.<br>保存される。Teams に新しい名前が出る。 | PC | | |
-| G-03 | "Edit team": change the name to another team's name.<br>「Edit team」で、別のチームと同じ名前にする。 | Refused (already registered).<br>断られる（登録済み）。 | PC | | |
-| G-04 | "Edit club name", then "Save club".<br>「Edit club name」→「Save club」。 | Saved.<br>保存される。 | PC | | |
-| G-05 | Change the club logo (PNG/JPEG/WebP, max 1 MB).<br>クラブのロゴを変える。 | The new logo is shown here and on the Teams page for **all** teams of the club.<br>このクラブの**全チーム**で、新しいロゴが出る（ここと Teams）。 | PC | | |
-| G-06 | "Download CSV". Open it in Excel.<br>「Download CSV」で落とし、Excel で開く。 | Columns: Club, Team, Representative, Email, Phone, Player, Back number, Registered at. 1 row per player. Myanmar/Japanese letters are not broken. A value starting with `=` starts with `'`.<br>列が正しい。1行=1選手。文字化けしない。`=` で始まる値は先頭に `'` が付く。 | PC | | |
-| G-07 | "Delete team" on a test team you made (not in a group), then confirm.<br>自分が作ったテストチーム（グループに入っていない）を「Delete team」。 | The team and its players are removed. If it was the last team of the club, the club is removed too.<br>チームと選手が消える。クラブ最後のチームならクラブも消える。 | PC | | |
-| G-08 | (After phase 3) "Delete team" on a team that is in a group.<br>（フェーズ3の後）グループに入っているチームを削除する。 | Refused: the team is in a group.<br>断られる（グループに入っている）。 | PC | | |
+| G-01 | In SUPERADMIN SETUP, press "Download CSV". Open it in Excel.<br>SUPERADMIN SETUP の「Download CSV」で落とし、Excel で開く。 | Columns: Club, Team, Leader, Email, Phone, Player, Back number, Registered at. 1 row per player. Myanmar/Japanese letters are not broken. A value starting with `=` starts with `'`.<br>列が正しい。1行=1選手。文字化けしない。`=` で始まる値は先頭に `'` が付く。 | PC | | |
+| G-02 | As `subadmin1`, look for "Download CSV".<br>`subadmin1` で「Download CSV」を探す。 | Not shown.<br>出ない。 | PC | | |
 
 ### H. Groups and schedule (Super Admin only) / グループ分けと試合作成（Super Admin 担当だけ）
 
@@ -302,7 +294,7 @@ Assign one tester per court as Sub Admin, and one as Super Admin. / コートご
 | O-15 | Sub Admin of another court tries to record a card in this match.<br>別のコートの Sub Admin がこの試合にカードを入れる。 | Not possible (403).<br>できない（403）。 | PC | | |
 | O-16 | Give the same player a 2nd yellow card in the same match.<br>同じ試合で同じ選手に2枚目のイエローを出す。 | The 2nd yellow AND a red card (same minute) are recorded. Admin and public show them in ONE row as a yellow card with a red card on top. A 3rd yellow does not add another red. A player who was sent off can still get cards.<br>2枚目のイエローと同じ分のレッドが記録される。管理画面・公開ページとも、黄の上に赤を重ねた形で1行に出る。3枚目のイエローではレッドは増えない。退場した選手にもカードを出せる。 | PC, iPad | | |
 | O-17 | Press "Remove" on that 2nd yellow.<br>その2枚目のイエローを「Remove」。 | That row (2nd yellow and its red) disappears (admin and public). The 1st yellow stays.<br>2枚目のイエローとそのレッドが両方消える（管理画面・公開ページ）。1枚目のイエローは残る。 | PC | | |
-| O-18 | Look at back numbers: match card players, Teams roster, Top scorers, registration page members, Team registrations (admin).<br>背番号を見る: 試合カードの選手、Teams の選手一覧、Top scorers、登録ページの選手、Team registrations（管理）。 | Every back number is a number in a circle (e.g. ⑩). 1-digit and 2-digit numbers have the same circle size. No "#".<br>背番号はすべて丸の中の数字（例: ⑩）。1桁も2桁も同じ大きさの丸。「#」は出ない。 | PC, iPhone | | |
+| O-18 | Look at back numbers: match card players, Teams roster, Top scorers, admin pickers (scorer / card).<br>背番号を見る: 試合カードの選手、Teams の選手一覧、Top scorers、管理画面の得点者・カードの選択。 | Every back number is a number in a circle (e.g. ⑩). 1-digit and 2-digit numbers have the same circle size. No "#".<br>背番号はすべて丸の中の数字（例: ⑩）。1桁も2桁も同じ大きさの丸。「#」は出ない。 | PC, iPhone | | |
 | O-19 | Groups: press the tabs "Groups" / "Top Scorers"; open `/20261220/groups/scorers` directly and reload; open Group A.<br>Groups のタブ「Groups」「Top Scorers」を押す。`/20261220/groups/scorers` を直接開いて再読み込み。Group A を開く。 | The selected tab is underlined; the URL changes; reload keeps the tab; Group A shows the tabs with "Groups" selected and the "All groups" button.<br>選んだタブに下線。URL が変わる。再読み込みしても同じタブ。Group A にもタブが出て「Groups」が選ばれ、「All groups」ボタンもある。 | All | | |
 
 ---
@@ -368,9 +360,9 @@ Assign one tester per court as Sub Admin, and one as Super Admin. / コートご
 
 | ID | Steps / 手順 | Expected / 期待結果 | Device | Result / 結果 | Note / メモ |
 |---|---|---|---|---|---|
-| U-01 | Signed out, open `/20261220/admin/dashboard` and `/20261220/admin/registrations`.<br>ログアウト中に開く。 | Sign-in page. No admin data is shown.<br>ログイン画面。管理のデータは出ない。 | PC | | |
-| U-02 | Look through all public pages for e-mails and phone numbers.<br>公開ページにメール・電話番号が無いか見る。 | No representative contact is shown anywhere public.<br>代表者の連絡先はどこにも出ない。 | PC | | |
-| U-03 | After player verification, wait more than 1 hour and submit players.<br>選手登録の確認から1時間以上たってから送信する。 | You are asked to verify again.<br>もう一度確認を求められる。 | PC | | |
+| U-01 | Signed out, open `/20261220/admin/dashboard`.<br>ログアウト中に開く。 | Sign-in page. No admin data is shown.<br>ログイン画面。管理のデータは出ない。 | PC | | |
+| U-02 | Look through all public pages for e-mails and phone numbers.<br>公開ページにメール・電話番号が無いか見る。 | No leader contact is shown anywhere public (only to signed-in Admins in the Teams dialog).<br>Leader の連絡先は公開ページに出ない（Teams のダイアログで、ログイン中の Admin にだけ出る）。 | PC | | |
+| U-03 | Signed out, call `GET /api/admin/teams` in the browser address bar.<br>ログアウト中にブラウザーで `/api/admin/teams` を開く。 | 401 (no data).<br>401（データは出ない）。 | PC | | |
 | U-04 | Session: sign in as admin, wait more than 12 hours (or next day).<br>管理者ログインから12時間以上たつ（翌日など）。 | You must sign in again.<br>もう一度ログインが必要。 | PC | | |
 
 ---
@@ -401,10 +393,10 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | A. Common layout | 19 | | | | |
 | B. Language | 7 | | | | |
 | C. Team registration | 16 | | | | |
-| D. Player registration | 14 | | | | |
+| D. Player registration (Admin) | 12 | | | | |
 | E. Teams page | 4 | | | | |
 | F. Sign-in and permissions | 9 | | | | |
-| G. Team registrations | 8 | | | | |
+| G. Registration data (CSV) | 2 | | | | |
 | H. Groups and schedule | 12 | | | | |
 | I. Home / My team | 8 | | | | |
 | J. Matches | 5 | | | | |
@@ -419,4 +411,4 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | S. Connection loss | 3 | | | | |
 | T. Devices | 5 | | | | |
 | U. Security | 4 | | | | |
-| **Total / 合計** | **172** | | | | |
+| **Total / 合計** | **164** | | | | |

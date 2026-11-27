@@ -146,7 +146,7 @@ test("開発中の大会URLではViteのBase Pathを保って静的アセット�
   expect(assetPath).toBe("/20261220/assets/app.js");
 });
 
-test("同じクラブの複数チームを登録でき、連絡先照合後のみチームのメンバーを扱える", async () => {
+test("同じクラブの複数チームを登録でき、クラブ名が無い1チームの登録はチーム名をクラブ名にする", async () => {
   const details = {
     clubName: "Brothers FC",
     representativeName: "Team Rep",
@@ -154,86 +154,72 @@ test("同じクラブの複数チームを登録でき、連絡先照合後の�
     phone: "090-1234-5678",
     ...validLogo,
   };
-  const first = await call(
+  const both = await call(
     "/api/registration/teams",
-    json("POST", { ...details, teamName: "Brothers A FC" }),
+    json("POST", { ...details, teamNames: ["Brothers A FC", "Brothers B FC"] }),
   );
-  const second = await call(
-    "/api/registration/teams",
-    json("POST", { ...details, teamName: "Brothers B FC" }),
-  );
-  expect(first.status).toBe(201);
-  expect(second.status).toBe(201);
-  const firstBody = (await first.json()) as { registration: { id: string; clubId: string } };
-  const secondBody = (await second.json()) as { registration: { id: string; clubId: string } };
-  const firstTeam = firstBody.registration;
-  const secondTeam = secondBody.registration;
-  expect(firstTeam.clubId).toBe(secondTeam.clubId);
-
-  const unauthorized = await call(`/api/registration/members?teamId=${firstTeam.id}`);
-  expect(unauthorized.status).toBe(401);
-
-  const verified = await call(
-    "/api/registration/verify",
-    json("POST", { email: "rep@example.com", phone: "+81 90 1234 5678" }),
-  );
-  expect(verified.status).toBe(200);
-  const verification = (await verified.json()) as { teams: { id: string }[] };
-  const available = verification.teams;
-  expect(available.map(({ id }) => id)).toEqual([firstTeam.id, secondTeam.id]);
-  const registrationCookie = verified.headers.get("set-cookie")!.split(";")[0];
-
-  const firstMember = await call(
-    "/api/registration/members",
-    json("POST", { teamId: firstTeam.id, name: "Player One", backNumber: 7 }, registrationCookie),
-  );
-  const sameNumberOnOtherTeam = await call(
-    "/api/registration/members",
-    json("POST", { teamId: secondTeam.id, name: "Player Two", backNumber: 7 }, registrationCookie),
-  );
-  expect(firstMember.status).toBe(201);
-  expect(sameNumberOnOtherTeam.status).toBe(201);
-  const adminRoster = await call("/api/admin/registrations", {
-    headers: { cookie: superadmin },
-  });
-  const roster = (await adminRoster.json()) as {
-    clubs: { name: string; teams: { teamName: string; members: { backNumber: number }[] }[] }[];
+  expect(both.status).toBe(201);
+  const { registrations } = (await both.json()) as {
+    registrations: { id: string; clubId: string; clubName: string }[];
   };
-  const registeredClub = roster.clubs.find((club) => club.name === "Brothers FC")!;
-  expect(registeredClub.teams.find((team) => team.teamName === "Brothers A FC")?.members).toEqual([
-    expect.objectContaining({ backNumber: 7 }),
-  ]);
+  expect(registrations).toHaveLength(2);
+  expect(registrations[0].clubId).toBe(registrations[1].clubId);
 
-  const duplicateNumber = await call(
-    "/api/registration/members",
-    json(
-      "POST",
-      { teamId: firstTeam.id, name: "Player Duplicate", backNumber: 7 },
-      registrationCookie,
-    ),
+  const solo = await call(
+    "/api/registration/teams",
+    json("POST", { ...details, clubName: undefined, teamName: "Solo Lions" }),
   );
-  expect(duplicateNumber.status).toBe(409);
+  expect(solo.status).toBe(201);
+  const soloBody = (await solo.json()) as { registration: { clubName: string } };
+  expect(soloBody.registration.clubName).toBe("Solo Lions");
+});
 
-  for (let backNumber = 8; backNumber <= 17; backNumber += 1) {
-    const added = await call(
-      "/api/registration/members",
-      json(
-        "POST",
-        { teamId: firstTeam.id, name: `Player ${backNumber}`, backNumber },
-        registrationCookie,
-      ),
-    );
-    expect(added.status).toBe(201);
-  }
-  const twelfthMember = await call(
-    "/api/registration/members",
-    json(
-      "POST",
-      { teamId: firstTeam.id, name: "Player Twelve", backNumber: 18 },
-      registrationCookie,
-    ),
+test("Multi logo: チームごとにロゴを登録でき、全チームのロゴが必要", async () => {
+  const details = {
+    clubName: `Multi Logo ${crypto.randomUUID()}`,
+    representativeName: "Rep",
+    email: "multi-logo@example.com",
+    phone: "09012345678",
+  };
+  const missing = await call(
+    "/api/registration/teams",
+    json("POST", {
+      ...details,
+      teams: [{ teamName: `ML A ${crypto.randomUUID()}`, ...validLogo }, { teamName: "No Logo" }],
+    }),
   );
-  expect(twelfthMember.status).toBe(409);
+  expect(missing.status).toBe(400);
+  expect(await missing.json()).toMatchObject({ code: "REQUIRED_LOGO" });
+
+  const created = await call(
+    "/api/registration/teams",
+    json("POST", {
+      ...details,
+      teams: [
+        { teamName: `ML A ${crypto.randomUUID()}`, ...validLogo },
+        {
+          teamName: `ML B ${crypto.randomUUID()}`,
+          logoContentType: "image/png",
+          logoDataBase64: "iVBORw0KGgoAAQ==",
+        },
+      ],
+    }),
+  );
+  expect(created.status).toBe(201);
+  const { registrations } = (await created.json()) as {
+    registrations: { id: string; logoId: string | null }[];
+  };
+  expect(registrations[0].logoId).toBeTruthy();
+  expect(registrations[1].logoId).toBeTruthy();
+  expect(registrations[0].logoId).not.toBe(registrations[1].logoId);
+  const listed = (await (await call("/api/registration/teams")).json()) as {
+    teams: { id: string; logoId: string | null }[];
+  };
+  expect(listed.teams.find((team) => team.id === registrations[1].id)?.logoId).toBe(
+    registrations[1].logoId,
+  );
+  const logo = await call(`/api/logos/${registrations[1].logoId}`);
+  expect(logo.status).toBe(200);
 });
 
 test("チーム登録は必須連絡先を検証し、チーム名の重複を拒否する", async () => {
@@ -317,283 +303,175 @@ test("チーム登録時のクラブロゴを検証して保存し、同クラ�
   expect(invalid.status).toBe(400);
 });
 
-test("チーム・メンバーの個人情報はsuperadminのみが一覧できる", async () => {
-  expect((await call("/api/admin/registrations")).status).toBe(401);
-  expect((await call("/api/admin/registrations", { headers: { cookie: court1 } })).status).toBe(
-    403,
-  );
-  const response = await call("/api/admin/registrations", { headers: { cookie: superadmin } });
-  expect(response.status).toBe(200);
-  expect(await response.json()).toHaveProperty("clubs");
+test("本人確認・選手登録・Team registrations の API は廃止した", async () => {
+  for (const [method, path] of [
+    ["POST", "/api/registration/verify"],
+    ["GET", "/api/registration/members?teamId=x"],
+    ["POST", "/api/registration/members"],
+    ["GET", "/api/admin/registrations"],
+  ]) {
+    const response = await call(
+      path,
+      method === "GET" ? { headers: { cookie: superadmin } } : json(method, {}, superadmin),
+    );
+    expect(response.status).toBe(404);
+  }
 });
 
-test("登録チームを公開一覧に表示し、メンバー一括登録とSuper Admin管理を提供する", async () => {
-  const registration = {
-    clubName: "Batch Club",
-    representativeName: "Representative",
+test("Teams のモーダル: Admin が選手を登録・変更でき、削除とチームの削除は Super Admin だけ", async () => {
+  const contact = {
+    representativeName: "Leader",
     email: "batch@example.com",
     phone: "09012345678",
-    ...validLogo,
   };
   const created = await call(
     "/api/registration/teams",
-    json("POST", { ...registration, teamName: "Batch Team" }),
+    json("POST", {
+      clubName: "Batch Club",
+      teamNames: ["Batch Team", "Batch Team 2"],
+      ...contact,
+      ...validLogo,
+    }),
   );
   expect(created.status).toBe(201);
-  const { registration: team } = (await created.json()) as {
-    registration: { id: string; clubId: string };
+  const {
+    registrations: [team, sibling],
+  } = (await created.json()) as {
+    registrations: { id: string; clubId: string; logoId: string }[];
+  };
+  const save = (body: Record<string, unknown>, cookie = court1) =>
+    call(
+      `/api/admin/teams/${team.id}`,
+      json(
+        "PUT",
+        { clubName: "Batch Club", teamName: "Batch Team", ...contact, members: [], ...body },
+        cookie,
+      ),
+    );
+  const adminTeam = async () => {
+    const response = await call("/api/admin/teams", { headers: { cookie: court1 } });
+    const body = (await response.json()) as {
+      teams: {
+        id: string;
+        clubName: string;
+        teamName: string;
+        email: string;
+        logoId: string;
+        members: { id: string; name: string; backNumber: number }[];
+      }[];
+    };
+    return body.teams.find((item) => item.id === team.id)!;
   };
 
-  const publicList = await call("/api/registration/teams");
-  expect(publicList.status).toBe(200);
-  const listed = (await publicList.json()) as {
+  // 見るのは Admin だけ（SubAdmin も見られる）。一般の一覧に連絡先は無い。
+  expect((await call("/api/admin/teams")).status).toBe(401);
+  expect((await adminTeam()).email).toBe("batch@example.com");
+  const publicTeams = (await (await call("/api/registration/teams")).json()) as {
     teams: Record<string, unknown>[];
   };
-  const preexistingIds = listed.teams.map((listedTeam) => listedTeam.id);
-  expect(listed.teams).toContainEqual(
-    expect.objectContaining({ id: team.id, clubName: "Batch Club", teamName: "Batch Team" }),
-  );
-  expect(listed.teams[0]).not.toHaveProperty("email");
-  expect(listed.teams[0]).toHaveProperty("members");
+  expect(publicTeams.teams[0]).not.toHaveProperty("email");
+  expect(publicTeams.teams[0]).not.toHaveProperty("representativeName");
 
-  const verified = await call(
-    "/api/registration/verify",
-    json("POST", { email: registration.email, phone: registration.phone }),
-  );
-  const registrationCookie = verified.headers.get("set-cookie")!.split(";")[0];
-  const added = await call(
-    "/api/registration/members",
-    json(
-      "POST",
-      {
-        teamId: team.id,
-        members: [
-          { name: "Player A", backNumber: 1 },
-          { name: "Player B", backNumber: 2 },
-        ],
-      },
-      registrationCookie,
-    ),
-  );
-  expect(added.status).toBe(201);
-  expect(((await added.json()) as { members: unknown[] }).members).toHaveLength(2);
-  const publicRosterResponse = await call("/api/registration/teams");
-  const publicRoster = (await publicRosterResponse.json()) as {
-    teams: {
-      id: string;
-      members: { name: string; backNumber: number }[];
-      email?: string;
-      representativeName?: string;
-    }[];
-  };
-  const listedTeam = publicRoster.teams.find((item) => item.id === team.id)!;
-  expect(listedTeam.members).toEqual([
-    expect.objectContaining({ name: "Player A", backNumber: 1 }),
-    expect.objectContaining({ name: "Player B", backNumber: 2 }),
+  // SubAdmin が選手を2人追加する。
+  const added = await save({
+    members: [
+      { name: "Player A", backNumber: 1 },
+      { name: "Player B", backNumber: 2 },
+    ],
+  });
+  expect(added.status).toBe(200);
+  let current = await adminTeam();
+  expect(current.members.map((member) => [member.name, member.backNumber])).toEqual([
+    ["Player A", 1],
+    ["Player B", 2],
   ]);
-  expect(listedTeam).not.toHaveProperty("email");
-  expect(listedTeam).not.toHaveProperty("representativeName");
+  const [a, b] = current.members;
 
-  const duplicate = await call(
-    "/api/registration/members",
-    json(
-      "POST",
-      {
-        teamId: team.id,
+  // 背番号の入れ替えと名前の変更はできる。
+  expect(
+    (
+      await save({
         members: [
-          { name: "Player C", backNumber: 3 },
-          { name: "Player D", backNumber: 3 },
+          { id: a.id, name: "Player A2", backNumber: 2 },
+          { id: b.id, name: "Player B", backNumber: 1 },
         ],
-      },
-      registrationCookie,
-    ),
+      })
+    ).status,
+  ).toBe(200);
+  current = await adminTeam();
+  expect(current.members.map((member) => [member.name, member.backNumber])).toEqual([
+    ["Player B", 1],
+    ["Player A2", 2],
+  ]);
+
+  // SubAdmin は削除できない（何も変わらない）。
+  const subDelete = await save({ members: [{ id: a.id, name: "Changed", backNumber: 2 }] });
+  expect(subDelete.status).toBe(403);
+  expect((await adminTeam()).members).toHaveLength(2);
+
+  // ルール: 12人・背番号の重複・負の背番号。
+  const twelve = Array.from({ length: 12 }, (_, index) => ({
+    name: `P${index}`,
+    backNumber: index,
+  }));
+  expect(await (await save({ members: twelve })).json()).toMatchObject({ code: "TEAM_FULL" });
+  expect(
+    await (
+      await save({
+        members: [
+          { id: a.id, name: "A", backNumber: 5 },
+          { id: b.id, name: "B", backNumber: 5 },
+        ],
+      })
+    ).json(),
+  ).toMatchObject({ code: "DUPLICATE_BACK_NUMBER" });
+  expect(
+    (
+      await save({
+        members: [
+          { id: a.id, name: "A", backNumber: -1 },
+          { id: b.id, name: "B", backNumber: 1 },
+        ],
+      })
+    ).status,
+  ).toBe(400);
+
+  // Super Admin は削除できる。クラブ名・チーム名・ロゴも変えられる（ロゴはこのチームだけ）。
+  const renamed = await save(
+    {
+      clubName: "Batch Club Renamed",
+      teamName: "Batch Team Renamed",
+      email: "new-leader@example.com",
+      logo: { contentType: "image/png", dataBase64: "iVBORw0KGgoAAQ==" },
+      members: [{ id: b.id, name: "Player B", backNumber: 1 }],
+    },
+    superadmin,
   );
-  expect(duplicate.status).toBe(409);
-  const afterDuplicate = await call(`/api/registration/members?teamId=${team.id}`, {
-    headers: { cookie: registrationCookie },
+  expect(renamed.status).toBe(200);
+  current = await adminTeam();
+  expect(current).toMatchObject({
+    clubName: "Batch Club Renamed",
+    teamName: "Batch Team Renamed",
+    email: "new-leader@example.com",
   });
-  expect(
-    ((await afterDuplicate.json()) as { registration: { memberCount: number } }).registration
-      .memberCount,
-  ).toBe(2);
+  expect(current.members).toHaveLength(1);
+  expect(current.logoId).not.toBe(team.logoId);
+  const siblingNow = (
+    (await (await call("/api/admin/teams", { headers: { cookie: court1 } })).json()) as {
+      teams: { id: string; clubName: string; logoId: string }[];
+    }
+  ).teams.find((item) => item.id === sibling.id)!;
+  expect(siblingNow).toMatchObject({ clubName: "Batch Club Renamed", logoId: team.logoId });
 
-  expect(
-    (
-      await call(
-        `/api/admin/registrations/teams/${team.id}`,
-        json(
-          "PATCH",
-          {
-            teamName: "Updated Batch Team",
-            representativeName: "Updated Representative",
-            email: "updated@example.com",
-            phone: "09098765432",
-          },
-          superadmin,
-        ),
-      )
-    ).status,
-  ).toBe(200);
-  expect(
-    (
-      await call(
-        `/api/admin/registrations/clubs/${team.clubId}`,
-        json("PATCH", { name: "Updated Batch Club" }, superadmin),
-      )
-    ).status,
-  ).toBe(200);
-  expect(
-    (
-      await call(
-        `/api/admin/registrations/teams/${team.id}`,
-        json("PATCH", { teamName: "Forbidden", ...registration }, court1),
-      )
-    ).status,
-  ).toBe(403);
-
-  const deleted = await call(
-    `/api/admin/registrations/teams/${team.id}`,
-    json("DELETE", {}, superadmin),
+  // チームの削除は Super Admin だけ。
+  expect((await call(`/api/admin/teams/${team.id}`, json("DELETE", {}, court1))).status).toBe(403);
+  expect((await call(`/api/admin/teams/${team.id}`, json("DELETE", {}, superadmin))).status).toBe(
+    200,
   );
-  expect(deleted.status).toBe(200);
-  const afterDelete = (await call("/api/registration/teams").then((response) =>
-    response.json(),
-  )) as { teams: unknown[] };
-  expect(afterDelete.teams).toHaveLength(preexistingIds.length - 1);
+  const afterDelete = (await (await call("/api/registration/teams")).json()) as {
+    teams: { id: string }[];
+  };
   expect(afterDelete.teams).not.toContainEqual(expect.objectContaining({ id: team.id }));
-});
-
-test("メンバー登録締切はJSTの2026年12月12日23:59までで、サーバー側で拒否される", async () => {
-  const room = env.TOURNAMENT.get(env.TOURNAMENT.idFromName("test"));
-  await runInDurableObject(room, async (_instance, state) => {
-    const registrations = new RegistrationStore(state.storage.sql, (callback) =>
-      state.storage.transactionSync(callback),
-    );
-    const beforeDeadline = Date.parse("2026-12-12T14:59:59.999Z");
-    // チーム登録は 12月6日までなので、その前に登録しておく。
-    const team = registrations.registerTeam(
-      {
-        clubName: "Deadline FC",
-        teamName: `Deadline ${crypto.randomUUID()}`,
-        representativeName: "Rep",
-        email: "deadline@example.com",
-        phone: "09012345678",
-        ...validLogo,
-      },
-      Date.parse("2026-12-01T00:00:00.000Z"),
-    );
-    const verified = await registrations.verifyContact(
-      { email: "deadline@example.com", phone: "09012345678" },
-      "test-ip",
-      beforeDeadline,
-    );
-    expect(
-      await registrations.addMember(
-        team.id,
-        { name: "On time", backNumber: 1 },
-        verified.token,
-        beforeDeadline,
-      ),
-    ).toMatchObject({ name: "On time", backNumber: 1 });
-    await expect(
-      registrations.listMembers(team.id, verified.token, beforeDeadline + 60 * 60 * 1000),
-    ).rejects.toMatchObject({ code: "VERIFY_REQUIRED", status: 401 });
-    await expect(
-      registrations.addMember(
-        team.id,
-        { name: "Too late", backNumber: 2 },
-        verified.token,
-        Date.parse("2026-12-12T15:00:00.000Z"),
-      ),
-    ).rejects.toMatchObject({ code: "MEMBER_REGISTRATION_CLOSED", status: 403 });
-  });
-});
-
-test("クラブロゴはsuperadminだけが画像形式を検証して登録できる", async () => {
-  const registered = await call(
-    "/api/registration/teams",
-    json("POST", {
-      clubName: "Logo FC",
-      teamName: "Logo Team",
-      representativeName: "Rep",
-      email: "logo@example.com",
-      phone: "09012345678",
-      ...validLogo,
-    }),
-  );
-  const registeredBody = (await registered.json()) as {
-    registration: { clubId: string };
-  };
-  const invalid = await call(
-    `/api/admin/registrations/clubs/${registeredBody.registration.clubId}/logo`,
-    json("PUT", { contentType: "image/png", dataBase64: "bm90LWltYWdl" }, superadmin),
-  );
-  expect(invalid.status).toBe(400);
-  const uploaded = await call(
-    `/api/admin/registrations/clubs/${registeredBody.registration.clubId}/logo`,
-    json("PUT", { contentType: "image/png", dataBase64: "iVBORw0KGgo=" }, superadmin),
-  );
-  expect(uploaded.status).toBe(200);
-  const sharedLogo = await call(
-    `/api/registration/clubs/${registeredBody.registration.clubId}/logo`,
-  );
-  expect(sharedLogo.status).toBe(200);
-  expect(sharedLogo.headers.get("content-type")).toBe("image/png");
-  const forbidden = await call(
-    `/api/admin/registrations/clubs/${registeredBody.registration.clubId}/logo`,
-    json("PUT", { contentType: "image/png", dataBase64: "iVBORw0KGgo=" }, court1),
-  );
-  expect(forbidden.status).toBe(403);
-});
-
-test("本人確認エラーは登録の有無を区別せず、接続元単位で試行を制限する", async () => {
-  const ip = "198.51.100.24";
-  const verify = () =>
-    call("/api/registration/verify", {
-      ...json("POST", { email: "unknown@example.com", phone: "09012345678" }),
-      headers: {
-        "content-type": "application/json",
-        "cf-connecting-ip": ip,
-      },
-    });
-  const first = await verify();
-  const firstBody = await first.text();
-  expect(first.status).toBe(401);
-  expect(firstBody).not.toContain("unknown@example.com");
-  for (let attempt = 1; attempt < 5; attempt += 1) {
-    expect((await verify()).status).toBe(401);
-  }
-  const limited = await verify();
-  expect(limited.status).toBe(429);
-  expect(await limited.text()).not.toContain("unknown@example.com");
-});
-
-test("代表者が別チームへ切り替えると現在の本人確認セッションを失効できる", async () => {
-  const teamResponse = await call(
-    "/api/registration/teams",
-    json("POST", {
-      clubName: "Revoke FC",
-      teamName: `Revoke ${crypto.randomUUID()}`,
-      representativeName: "Rep",
-      email: "revoke@example.com",
-      phone: "09012345678",
-      ...validLogo,
-    }),
-  );
-  const teamBody = (await teamResponse.json()) as {
-    registration: { id: string };
-  };
-  const verified = await call(
-    "/api/registration/verify",
-    json("POST", { email: "revoke@example.com", phone: "09012345678" }),
-  );
-  const cookie = verified.headers.get("set-cookie")!.split(";")[0];
-  const revokeResponse = await call("/api/registration/verify", json("DELETE", {}, cookie));
-  expect(revokeResponse.status).toBe(200);
-  const afterRevoke = await call(`/api/registration/members?teamId=${teamBody.registration.id}`, {
-    headers: { cookie },
-  });
-  expect(afterRevoke.status).toBe(401);
 });
 
 test("GET /api/state は未ログインでも全95試合を返す", async () => {
@@ -857,43 +735,6 @@ test("APP_ENV が無いときは本番として扱う", async () => {
   expect((await fetchAs(withoutEnv, "/test/")).status).toBe(404);
 });
 
-test("テスト環境（limitsEnabled: false）では締め切り後もメンバーを登録できる", async () => {
-  const room = env.TOURNAMENT.get(env.TOURNAMENT.idFromName("test"));
-  await runInDurableObject(room, async (_instance, state) => {
-    const registrations = new RegistrationStore(
-      state.storage.sql,
-      (callback) => state.storage.transactionSync(callback),
-      { limitsEnabled: false },
-    );
-    const afterDeadline = Date.parse("2026-12-13T00:00:00.000Z");
-    const email = `staging-${crypto.randomUUID()}@example.com`;
-    const team = registrations.registerTeam(
-      {
-        clubName: "Staging FC",
-        teamName: `Staging ${crypto.randomUUID()}`,
-        representativeName: "Rep",
-        email,
-        phone: "09087654321",
-        ...validLogo,
-      },
-      afterDeadline,
-    );
-    const verified = await registrations.verifyContact(
-      { email, phone: "09087654321" },
-      `staging-ip-${crypto.randomUUID()}`,
-      afterDeadline,
-    );
-    expect(
-      await registrations.addMember(
-        team.id,
-        { name: "Tester", backNumber: 1 },
-        verified.token,
-        afterDeadline,
-      ),
-    ).toMatchObject({ name: "Tester", backNumber: 1 });
-  });
-});
-
 test("APIの応答にセキュリティ用のヘッダーが付く", async () => {
   for (const path of ["/api/session", "/api/state"]) {
     const response = await call(path);
@@ -1065,7 +906,7 @@ test("登録データのCSVは Super Admin だけがダウンロードでき、B
   expect(response.headers.get("content-disposition")).toContain("attachment");
   const bytes = new Uint8Array(await response.arrayBuffer());
   expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
-  expect(new TextDecoder().decode(bytes)).toContain("Club,Team,Representative,Email,Phone");
+  expect(new TextDecoder().decode(bytes)).toContain("Club,Team,Leader,Email,Phone");
 });
 
 /** 登録チームを作って、その ID を返す（グループ分けのテスト用）。 */
@@ -1141,7 +982,7 @@ test("グループ分け: Super Admin だけが保存でき、登録チームの
 
   // グループに入っている登録チームは削除できない。
   const removed = await call(
-    `/api/admin/registrations/teams/${ids[0]}`,
+    `/api/admin/teams/${ids[0]}`,
     asTournament("20261220", json("DELETE", {}, superadmin)),
   );
   expect(removed.status).toBe(409);
@@ -1410,6 +1251,53 @@ test("得点者: QF から記録でき、点数とゴールの数が合い、Res
   });
   const unbooked = await call(`/api/cards/${state.cards![0].id}`, json("DELETE", {}, superadmin));
   expect(((await unbooked.json()) as TournamentState).cards).toEqual([]);
+
+  // カードの記録を残しておく（記録がある選手は削除できないことを確かめる）。
+  expect(
+    (
+      await call(
+        `/api/matches/${qf.id}/cards`,
+        json("POST", { teamId: ids[0], memberId: memberIds[0], color: "YELLOW" }, superadmin),
+      )
+    ).status,
+  ).toBe(200);
+  // Teams のモーダル: 得点・カードの記録がある選手は削除できない。チーム名を変えると大会のチームにも反映される。
+  const adminTeams = (await (
+    await call("/api/admin/teams", { headers: { cookie: superadmin } })
+  ).json()) as {
+    teams: {
+      id: string;
+      clubName: string;
+      teamName: string;
+      representativeName: string;
+      email: string;
+      phone: string;
+      members: { id: string; name: string; backNumber: number }[];
+    }[];
+  };
+  const registered = adminTeams.teams.find((item) => item.id === ids[0])!;
+  const teamBody = (teamName: string, members: typeof registered.members) => ({
+    clubName: registered.clubName,
+    teamName,
+    representativeName: registered.representativeName,
+    email: registered.email,
+    phone: registered.phone,
+    members,
+  });
+  const withoutScorer = await call(
+    `/api/admin/teams/${ids[0]}`,
+    json("PUT", teamBody(registered.teamName, registered.members.slice(1)), superadmin),
+  );
+  expect(withoutScorer.status).toBe(409);
+  expect(await withoutScorer.json()).toMatchObject({ code: "MEMBER_HAS_RECORDS" });
+  const renamed = await call(
+    `/api/admin/teams/${ids[0]}`,
+    json("PUT", teamBody("Renamed QF Team", registered.members), superadmin),
+  );
+  expect(renamed.status).toBe(200);
+  expect((await readState()).teams.find((item) => item.registrationTeamId === ids[0])?.name).toBe(
+    "Renamed QF Team",
+  );
 
   const reset = (await (
     await call("/api/reset", asTournament("test", json("POST", {}, superadmin)))

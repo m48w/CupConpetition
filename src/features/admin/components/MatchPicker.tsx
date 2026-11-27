@@ -56,8 +56,7 @@ export function MatchPicker({
     );
   // 絞り込みで見えなくなっても、選んでいる試合は一覧に残す（select の表示がずれないように）。
   const selected = matches.find(
-    (match) =>
-      match.id === selectedId && match.homeTeamId !== TBD && match.awayTeamId !== TBD,
+    (match) => match.id === selectedId && match.homeTeamId !== TBD && match.awayTeamId !== TBD,
   );
   if (selected && !shown.includes(selected)) shown.unshift(selected);
 

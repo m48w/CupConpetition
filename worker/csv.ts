@@ -26,7 +26,7 @@ export interface CsvTeam {
 export const REGISTRATION_CSV_HEADER = [
   "Club",
   "Team",
-  "Representative",
+  "Leader",
   "Email",
   "Phone",
   "Player",

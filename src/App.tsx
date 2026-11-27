@@ -9,7 +9,6 @@ import {
 } from "./features/tournament";
 import { Bracket } from "./pages/Bracket";
 import { AdminDashboard, AdminEntry, ProtectedAdminNotFound } from "./pages/AdminRoutes";
-import { AdminRegistrations } from "./pages/AdminRegistrations";
 import { Groups, GroupDetail, TopScorersPage } from "./pages/Groups";
 import { Live } from "./pages/Live";
 import { MatchDetail } from "./pages/MatchDetail";
@@ -178,11 +177,6 @@ function App() {
                 <NavLink to="/admin/dashboard" className="nav-item admin-link">
                   ✎ Edit
                 </NavLink>
-                {session.role === "superadmin" && (
-                  <NavLink to="/admin/registrations" className="nav-item admin-link">
-                    Team registrations
-                  </NavLink>
-                )}
               </>
             )}
           </div>
@@ -194,7 +188,7 @@ function App() {
               <Route path="/" element={<Overview matches={matches} />} />
               {/* Info ページは Home の下の「大会情報」にまとめた。古いリンクは Home へ。 */}
               <Route path="/info" element={<Navigate to="/" replace />} />
-              <Route path="/teams" element={<Teams />} />
+              <Route path="/teams" element={<Teams session={session} />} />
               <Route path="/teams/:teamId" element={<TeamDetail matches={matches} />} />
               <Route path="/matches" element={<Matches matches={matches} />} />
               <Route path="/matches/:matchId" element={<MatchDetail matches={matches} />} />
@@ -238,14 +232,6 @@ function App() {
                     {(account) => (
                       <AdminConsole session={account} consoleProps={consoleProps} setup={setup} />
                     )}
-                  </AdminDashboard>
-                }
-              />
-              <Route
-                path="/admin/registrations"
-                element={
-                  <AdminDashboard loading={loading} session={session}>
-                    {(account) => <AdminRegistrations session={account} />}
                   </AdminDashboard>
                 }
               />

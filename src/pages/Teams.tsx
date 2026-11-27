@@ -1,32 +1,61 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { PageTitle } from "../components/ui/PageTitle";
 import { BackNumber, TeamBadge, useTeams } from "../features/tournament";
 import { FixtureCard } from "../features/tournament";
 import { ClubLogo } from "../features/registration/ClubLogo";
-import type { Match } from "../types";
-import {
-  useRegisteredTeams,
-  type RegisteredTeam,
-} from "../features/registration/useRegisteredTeams";
+import type { Match, SessionInfo } from "../types";
+import { requestJson } from "../utils/http";
+import { TeamContact, TeamEditor, type AdminTeam } from "../features/registration/TeamEditor";
+import { useRegisteredTeams } from "../features/registration/useRegisteredTeams";
 import { useI18n } from "../i18n/useI18n";
 import { NotFound } from "./NotFound";
 
-export function Teams() {
+export function Teams({ session }: { session: SessionInfo | null }) {
   const { t } = useI18n();
-  const { teams: loaded, failed } = useRegisteredTeams();
+  const { teams: loaded, failed, reload } = useRegisteredTeams();
   const registeredTeams = loaded ?? [];
   const registrationError = failed ? ("teams.loadError" as const) : "";
-  const [selectedTeam, setSelectedTeam] = useState<RegisteredTeam | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedTeam = registeredTeams.find((team) => team.id === selectedId) ?? null;
+  // Admin（Super Admin・SubAdmin）だけ: 連絡先と編集。
+  const [adminTeams, setAdminTeams] = useState<AdminTeam[] | null>(null);
+  const [editing, setEditing] = useState(false);
+  const adminTeam = adminTeams?.find((team) => team.id === selectedId) ?? null;
+
+  const loadAdminTeams = useCallback(async () => {
+    const result = await requestJson<{ teams: AdminTeam[] }>("/api/admin/teams");
+    setAdminTeams(result.teams);
+  }, []);
 
   useEffect(() => {
-    if (!selectedTeam) return;
+    if (!session || !selectedId) return;
+    let alive = true;
+    requestJson<{ teams: AdminTeam[] }>("/api/admin/teams")
+      .then((result) => {
+        if (alive) setAdminTeams(result.teams);
+      })
+      .catch(() => {
+        if (alive) setAdminTeams([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [session, selectedId]);
+
+  const close = useCallback(() => {
+    setSelectedId(null);
+    setEditing(false);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedId) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedTeam(null);
+      if (event.key === "Escape") close();
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [selectedTeam]);
+  }, [selectedId, close]);
 
   return (
     <>
@@ -48,11 +77,10 @@ export function Teams() {
                 key={team.id}
                 type="button"
                 aria-label={t("teams.view", { team: team.teamName })}
-                onClick={() => setSelectedTeam(team)}
+                onClick={() => setSelectedId(team.id)}
               >
                 <ClubLogo
                   className="registered-team-logo"
-                  clubId={team.clubId}
                   logoId={team.logoId}
                   alt={t("common.logoAlt", { name: team.clubName })}
                 />
@@ -75,39 +103,70 @@ export function Teams() {
             <header className="team-roster-header">
               <h2 id="team-roster-title">{selectedTeam.teamName}</h2>
               <div>
+                {session && adminTeam && (
+                  <label className="switch team-roster-edit">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={editing}
+                      onChange={(event) => setEditing(event.target.checked)}
+                    />
+                    <span className="switch-track" aria-hidden="true" />
+                    <span>Edit</span>
+                  </label>
+                )}
                 <button
                   className="team-roster-close"
                   type="button"
                   aria-label={t("teams.closeDetails")}
-                  onClick={() => setSelectedTeam(null)}
+                  onClick={close}
                 >
                   ×
                 </button>
               </div>
             </header>
-            <div className="team-roster-content">
-              <ClubLogo
-                className="team-roster-logo"
-                clubId={selectedTeam.clubId}
-                logoId={selectedTeam.logoId}
-                alt={t("common.logoAlt", { name: selectedTeam.teamName })}
+            {session && adminTeam && editing ? (
+              <TeamEditor
+                key={adminTeam.id}
+                team={adminTeam}
+                session={session}
+                onCancel={() => setEditing(false)}
+                onSaved={async () => {
+                  await Promise.all([reload(), loadAdminTeams()]);
+                  setEditing(false);
+                }}
+                onDeleted={async () => {
+                  close();
+                  await Promise.all([reload(), loadAdminTeams()]);
+                }}
               />
-              <section className="team-roster-list">
-                <h3>{t("teams.members.title")}</h3>
-                {selectedTeam.members.length ? (
-                  <ol>
-                    {selectedTeam.members.map((member) => (
-                      <li key={`${member.backNumber}-${member.name}`}>
-                        <BackNumber value={member.backNumber} />
-                        <strong>{member.name}</strong>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="muted">{t("teams.members.none")}</p>
-                )}
-              </section>
-            </div>
+            ) : (
+              <div className="team-roster-content">
+                <div className="team-roster-side">
+                  <ClubLogo
+                    className="team-roster-logo"
+                    logoId={selectedTeam.logoId}
+                    alt={t("common.logoAlt", { name: selectedTeam.teamName })}
+                  />
+                  {session && adminTeam && <TeamContact team={adminTeam} />}
+                </div>
+                <section className="team-roster-list">
+                  <h3>{t("teams.members.title")}</h3>
+                  {selectedTeam.members.length ? (
+                    <ol>
+                      {selectedTeam.members.map((member) => (
+                        <li key={`${member.backNumber}-${member.name}`}>
+                          <BackNumber value={member.backNumber} />
+                          <strong>{member.name}</strong>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className="muted">{t("teams.members.none")}</p>
+                  )}
+                </section>
+              </div>
+            )}
           </section>
         </div>
       )}

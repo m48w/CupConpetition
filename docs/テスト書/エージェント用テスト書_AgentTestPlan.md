@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Agent Review & Test Plan / エージェント用レビュー・テスト書
 
-- **Version / 版**: 1.2.0 (2026-11-20: Top Scorers tab on Groups; 2026-11-20: Home/Groups/Knockout text removed, Favorite Team, Facebook button, Matches toolbar in one row, 2nd yellow as one row)
+- **Version / 版**: 1.3.0 (2026-11-27: team registration switches, Admin player editing in the Teams dialog, member login removed; 2026-11-20: Top Scorers tab on Groups; 2026-11-20: Home/Groups/Knockout text removed, Favorite Team, Facebook button, Matches toolbar in one row, 2nd yellow as one row)
 - **Date / 作成日**: 2026-11-19
 - **Reader / 読む人**: an AI agent (or developer) who reviews and tests the whole app on a local machine / ローカルでアプリ全体をレビュー・テストする AI エージェント（または開発者）
 - **Target / 対象**: commit `e55edd3` or later on `main` / `main` の `e55edd3` 以降
@@ -57,7 +57,7 @@ npm run dev                   # http://localhost:5173
 ```bash
 # needs the sample/ folder (logos + team_logos.json, not in git). If it is missing, ask the owner.
 # sample/ フォルダー（ロゴと team_logos.json。git には無い）が必要。無ければオーナーに聞く。
-npm run seed:staging -- http://localhost:5173
+SUPERADMIN_PASSWORD="$SUPERADMIN_PASSWORD" npm run seed:staging -- http://localhost:5173   # players are added by the Admin API / 選手は Admin の API で入れる
 ```
 
 Result: 40 registered teams, 11 players each (`<Team> Player 1`〜`11`, back numbers 1〜11), contact `sample@example.com` / `09000000000`.
@@ -149,7 +149,7 @@ Read the files and answer each point. For each problem write: file, line, what i
 | CR-02 | `worker/api.ts` | SubAdmin can change only matches, goals and cards on their own court (`assertCourt`). Check goals/cards found by their own id (`/api/goals/:id`, `/api/cards/:id`) too. / SubAdmin は担当コートの試合・ゴール・カードだけ変えられるか。ID で探すゴール・カードの API も | | |
 | CR-03 | `worker/auth.ts`, `worker/login.ts` | Session cookie: signed, `HttpOnly; Secure; SameSite=Strict`, 12 h expiry checked on the server. Timing-safe password compare. / Cookie の署名・属性・12時間の期限をサーバーで確認しているか。パスワード比較は時間で漏れないか | | |
 | CR-04 | `worker/attempts.ts`, `worker/login.ts` | 5 failures → 60 s lock per username, counted in the fixed `auth` Durable Object, not per tournament. Unknown usernames are not counted. / 5回失敗で60秒ロック。大会に関係なく数えるか | | |
-| CR-05 | `worker/registration.ts` | Verify (e-mail + phone) is limited to 5 per 15 min per IP. The error does not tell whether the contact exists. Access cookie expires in 1 h. / 本人確認は IP ごとに15分5回。連絡先があるか分からないエラーか。Cookie は1時間 | | |
+| CR-05 | `worker/registration.ts`, `worker/api.ts` | The old member login (verify / members API) is fully removed: no route answers, no cookie is set, and nothing still depends on `registration_access`. / 本人確認・選手登録の API が完全に無くなっているか | | |
 | CR-06 | `worker/http.ts`, `worker/api.ts` | Write requests without `content-type: application/json` get 415. Bad JSON gets 400, not 500. / JSON でない書き込みは415、壊れた JSON は400 | | |
 | CR-07 | `worker/index.ts` | Only tournament IDs `20261220` and `test` are allowed; others get 400 and do not create a Durable Object. `/test/` is 404 in production. / 大会 ID の制限 | | |
 | CR-08 | `worker/csv.ts` | CSV cells starting with `=`, `+`, `-`, `@` (and tab / CR) get a leading `'`. UTF-8 BOM. / CSV インジェクション対策 | | |
@@ -172,7 +172,7 @@ Read the files and answer each point. For each problem write: file, line, what i
 | CR-20 | `worker/store.ts` | Card minute = `goalMinute(elapsedSeconds(match, now))`. Check PAUSED and LIVE after resume. / カードの分の計算 | | |
 | CR-21 | `src/features/tournament/schedule.ts` | 95 matches, no court clash, ≥ 15 min between a team's matches, no Court 3 before 12:15, last match ends 19:59. Works for 16〜40 teams. / スケジュールの制約 | | |
 | CR-22 | `worker/registration.ts` | Registration: 40-team limit and deadlines only when `REGISTRATION_LIMITS=on`; batch is all-or-nothing; team name unique; max 11 members; back number ≥ 0 and unique in team; member deadline 2026-12-12 23:59:59 JST. / 登録のルール | | |
-| CR-23 | `worker/registration.ts`, `worker/api.ts` | Deleting a registered team that is in a group → 409 `TEAM_IN_GROUP`. Deleting the last team of a club deletes the club. Shared logo is kept. / 登録チームの削除 | | |
+| CR-23 | `worker/registration.ts`, `worker/api.ts` | `PUT /api/admin/teams/:id`: one transaction; SubAdmin cannot delete players (403); players with goals/cards cannot be deleted (409 `MEMBER_HAS_RECORDS`); swapping back numbers works; club rename affects all teams of the club; logo only this team; tournament team name/logo synced (`syncRegistrationTeam`). `DELETE`: Super Admin only, 409 `TEAM_IN_GROUP`, last team deletes the club. / Admin の編集 API のルール | | |
 | CR-24 | `worker/room.ts` | WebSocket: every change bumps `version` once and sends the full state; ping/pong; hibernation-safe. / WebSocket の配信 | | |
 
 ### 3.3 Client / 画面側
@@ -238,7 +238,7 @@ For each line, check `docs/仕様書.md` (section in brackets) against the code 
 | SP-26 | Scorers from QF and cards on all matches (registered players only, 2nd yellow → red, sent-off players can still get cards) | 9.3, カード記録_仕様書 | | |
 | SP-27 | Super Admin setup: Seed knockout, TEST TOOLS, Schedule check text, Reset with confirm | 9.4 | | |
 | SP-28 | API table in 10.1 and 15.4 matches the real routes (find routes that exist but are not documented, and the opposite) | 10.1, 15.4 | | |
-| SP-29 | Registration form fields, logo resize to 256px WebP, 40-team limit, deadlines, verify, 11 members | 15 | | |
+| SP-29 | Registration form: no text above the form, switches More than one team / A logo for each team, fields per state, per-team logos required, logo resize to 256px WebP, 40-team limit, deadline; `/verify` and `/members` go to `/` | 15.2 | | |
 | SP-30 | Initialize, group drag & drop / tap-to-move, Save/Reset to saved, Generate schedule rules (2〜5 teams per group) | 17 | | |
 
 ---
@@ -328,13 +328,13 @@ Pick these IDs from `GET /api/state` / `GET /api/state` から選ぶ:
 | API-49 | `GET /api/registration/status` | count 40, limit 40, deadlines, open/closed flags | | |
 | API-50 | `POST /api/registration/teams` with an existing team name | 409 `DUPLICATE_TEAM` (or `DUPLICATE_CLUB`) | | |
 | API-51 | `POST /api/registration/teams` with a 2 MB logo / a GIF | 400 (write code) | | |
-| API-52 | `POST /api/registration/verify` wrong pair ×6 from one IP | Same error message for "wrong" and "not found"; 6th → 429 | | |
-| API-53 | `POST /api/registration/verify` `sample@example.com` / `09000000000` | 200, cookie, list of 40 teams | | |
-| API-54 | `POST /api/registration/members` 12 members / duplicate back number / back number −1 | 400 each, nothing saved (all-or-nothing) | | |
-| API-55 | `GET /api/registration/members?teamId=<other club's team>` with that cookie | Only teams of this contact are allowed | | |
-| API-56 | `GET /api/admin/registrations` with `$SUB1` / `$SUPER` | 403 / 200 with contacts | | |
-| API-57 | `GET /api/admin/registrations.csv` (`$SUPER`) | `text/csv`, BOM, 1 row per player, header row as spec | | |
-| API-58 | `DELETE /api/admin/registrations/teams/<team in a group>` | 409 `TEAM_IN_GROUP` | | |
+| API-52 | `POST /api/registration/teams` with `teams: [{teamName, logo…}, {teamName}]` (one team without logo) | 400 `REQUIRED_LOGO`, nothing saved | | |
+| API-53 | `POST /api/registration/teams` with `teams` and 2 different logos; then `GET /api/registration/teams` | 201; the two teams have different `logoId`; `GET /api/logos/<id>` returns the image | | |
+| API-54 | `PUT /api/admin/teams/<id>` (`$SUB1`) with 12 members / duplicate back number / back number −1 | 409 `TEAM_FULL` / 409 `DUPLICATE_BACK_NUMBER` / 400; nothing saved | | |
+| API-55 | `PUT /api/admin/teams/<id>`: `$SUB1` leaves out an existing member; `$SUPER` does the same; `$SUPER` leaves out a member with a goal/card | 403 `FORBIDDEN` / 200 / 409 `MEMBER_HAS_RECORDS` | | |
+| API-56 | `GET /api/admin/teams` without cookie / `$SUB1` / `$SUPER` | 401 / 200 with contacts and member ids / 200 | | |
+| API-57 | `GET /api/admin/registrations.csv` (`$SUPER`, `$SUB1`) | `text/csv`, BOM, header `Club,Team,Leader,Email,Phone,…`, 1 row per player / 403 | | |
+| API-58 | `DELETE /api/admin/teams/<id>` with `$SUB1`; with `$SUPER` on a team in a group; on a test team. Old routes `POST /api/registration/verify`, `GET /api/admin/registrations` | 403 / 409 `TEAM_IN_GROUP` / 200; old routes 404 | | |
 | API-59 | `GET /api/registration/teams` (public) | No e-mail / phone / representative name in the response | | |
 | API-60 | Announcements: create (EN 301 chars → 400), create 4 visible → `GET /api/announcements` returns newest 3; `$SUB1` create → 403 | as written | | |
 
@@ -374,12 +374,12 @@ Use Playwright (Chromium) on `http://localhost:5173`. Collect console errors and
 
 | ID | Steps / 手順 | Expected / 期待結果 | Result | Note |
 |---|---|---|---|---|
-| UI-21 | `/registration/20261220/` when 40 teams are registered | Form hidden, "40 / 40" full message | | |
-| UI-22 | (After deleting 1 test team in UI-37) register 1 team with a PNG logo | Logo preview; complete page shows the team | | |
-| UI-23 | "Multiple teams" + "＋" | Extra team name fields; one logo for all | | |
+| UI-21 | `/registration/20261220/` when 40 teams are registered (limits on) | No text above; only the "full" message, no form | | |
+| UI-22 | (After deleting test teams in UI-37) switch off: register 1 team | Fields Team/Leader/Phone/Email/logo; no Club name; complete page shows Club = team name; no "Register players" | | |
+| UI-23 | "More than one team" on, "＋"; then "A logo for each team" on | Club name + extra team names, one logo; then a Logo button next to each name and the shared logo field disappears; missing logo → "Please choose a logo for every team." | | |
 | UI-24 | Submit with empty fields / bad e-mail / 2 MB logo | Errors in the current language, nothing saved | | |
-| UI-25 | Verify with the contact, choose the team, add 11 members | 11 rows, name + back number side by side; success | | |
-| UI-26 | Add members again to a full team | No empty rows; cannot add | | |
+| UI-25 | Teams page: signed out / as `subadmin1` / as `superadmin` open a team | Signed out: no Edit, no contacts. Admin: contacts under the logo and an Edit switch | | |
+| UI-26 | Edit on (SubAdmin): add players, change name, swap numbers, Save; clear an existing row | Saved and shown on Teams; clearing → "Only the Super Admin can delete players." | | |
 
 ### 6.3 Admin / 管理画面
 
@@ -395,7 +395,7 @@ Use Playwright (Chromium) on `http://localhost:5173`. Collect console errors and
 | UI-34 | Match select default and filters (Court, Stage, Status) | Not finished only, time order; counts change | | |
 | UI-35 | Start → Pause → Resume → Finish | Buttons per status; big status + timer; after Finish the next match on the same court is selected | | |
 | UI-36 | ＋/− score before start | Disabled | | |
-| UI-37 | Team registrations (Super Admin): edit names, change logo, delete a team not in a group, Download CSV | Works; team in a group cannot be deleted (message) | | |
+| UI-37 | Edit on (Super Admin): delete a player, change club/team name, contacts and logo, "Delete team" on a test team; CSV in SUPERADMIN SETUP; no "Team registrations" menu | Works; club name changes for all its teams, logo only this team; team in a group cannot be deleted | | |
 | UI-38 | Announcements: create EN+MY Warning, hide, show, delete | Public banner updates without reload | | |
 | UI-39 | Tie decisions: make a tie with 🎲 or manual scores | "Tie decisions" appears; save order; standings use it | | |
 | UI-40 | Yellow/Red card buttons before start / after start | Disabled / enabled, height ≥ 44px | | |

@@ -89,10 +89,21 @@ test("patchMatch は対象の試合だけを書き換え、version を1つ増や
 });
 
 test("全ステージでカードを時刻付きで記録・削除できる", async () => {
-  const result = await withStore((store) => {
+  const result = await withStore((store, storage) => {
+    // チームが決まっていない（TBD）試合は始められない。保存のたびに決勝トーナメントのチームは
+    // 結果から入れ直されるので、試合を始める直前にその試合だけチームを入れる。
+    const [home, away] = store.read().teams;
     let state = store.read();
     for (const stage of ["GROUP", "R16", "QF", "SF", "FINAL"] as const) {
-      const match = state.matches.find((item) => item.stage === stage)!;
+      const found = state.matches.find((item) => item.stage === stage)!;
+      const match = { ...found, homeTeamId: home.id, awayTeamId: away.id };
+      if (stage !== "GROUP") {
+        storage.sql.exec(
+          "UPDATE matches SET data = ? WHERE id = ?",
+          JSON.stringify(match),
+          match.id,
+        );
+      }
       store.patchMatch(match.id, { status: "LIVE" });
       state = store.addCard(match.id, match.homeTeamId, "YELLOW", {
         memberId: `m-${stage}`,

@@ -2,15 +2,13 @@ import { useState } from "react";
 import { tournamentScopedUrl } from "../../config";
 
 /**
- * 登録チームのクラブロゴ。ロゴが無いとき・読み込めないときは「FC」のバッジにする。
+ * 登録チームのロゴ（チームのロゴ、無ければクラブのロゴ）。無いとき・読み込めないときは「FC」のバッジにする。
  */
 export function ClubLogo({
-  clubId,
   logoId,
   alt,
   className,
 }: {
-  clubId: string;
   logoId: string | null;
   alt: string;
   /** 画像とバッジの両方に付けるクラス（大きさの指定など）。 */
@@ -23,7 +21,7 @@ export function ClubLogo({
   return (
     <img
       className={className}
-      src={tournamentScopedUrl(`/api/registration/clubs/${encodeURIComponent(clubId)}/logo`)}
+      src={tournamentScopedUrl(`/api/logos/${encodeURIComponent(logoId)}`)}
       alt={alt}
       onError={() => setFailed(logoId)}
     />

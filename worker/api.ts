@@ -2,13 +2,7 @@ import type { CardColor, Match, Stage, TournamentState } from "../src/types";
 import type { Identity } from "./auth";
 import { registrationRows, toCsv } from "./csv";
 import { jsonResponse } from "./http";
-import {
-  clearRegistrationAccessCookie,
-  type RegistrationVerificationService,
-  registrationAccessToken,
-  RegistrationError,
-  type RegistrationStore,
-} from "./registration";
+import { RegistrationError, type RegistrationStore } from "./registration";
 import { GROUP_IDS } from "../src/features/tournament/schedule";
 import {
   StoreError,
@@ -107,7 +101,6 @@ export async function handleApi(
   identity: Identity | null,
   broadcast: (state: TournamentState) => void,
   registrations: RegistrationStore,
-  verification: RegistrationVerificationService,
   /** テスト用の操作（ランダムな結果）を使えるか。テスト環境・ローカルだけ true。 */
   options: { testTools?: boolean } = {},
 ): Promise<Response> {
@@ -138,59 +131,9 @@ export async function handleApi(
       );
     }
 
-    if (path === "/api/registration/verify" && request.method === "POST") {
-      const verified = await verification.verify(
-        await readJsonBody(request),
-        request.headers.get("cf-connecting-ip") ?? "unknown",
-        Date.now(),
-      );
-      return jsonResponse(
-        200,
-        { teams: verified.teams },
-        { "set-cookie": registrations.accessCookie(verified.token) },
-      );
-    }
-
-    if (path === "/api/registration/verify" && request.method === "DELETE") {
-      await registrations.revokeAccess(registrationAccessToken(request.headers.get("cookie")));
-      return jsonResponse(
-        200,
-        { verified: false },
-        { "set-cookie": clearRegistrationAccessCookie() },
-      );
-    }
-
-    if (path === "/api/registration/members" && request.method === "GET") {
-      const teamId = url.searchParams.get("teamId") ?? "";
-      if (!teamId) throw new BadRequestError("teamId is required");
-      const registration = await registrations.listMembers(
-        teamId,
-        registrationAccessToken(request.headers.get("cookie")),
-        Date.now(),
-      );
-      return jsonResponse(200, { registration });
-    }
-
-    if (path === "/api/registration/members" && request.method === "POST") {
-      const body = (await readJsonBody(request)) as Record<string, unknown>;
-      if (typeof body.teamId !== "string") throw new BadRequestError("teamId is required");
-      const token = registrationAccessToken(request.headers.get("cookie"));
-      if (Array.isArray(body.members)) {
-        const members = await registrations.addMembers(
-          body.teamId,
-          body.members,
-          token,
-          Date.now(),
-        );
-        return jsonResponse(201, { members });
-      }
-      const member = await registrations.addMember(body.teamId, body, token, Date.now());
-      return jsonResponse(201, { member });
-    }
-
     if (path === "/api/admin/registrations.csv" && request.method === "GET") {
       superadminOnly(identity);
-      const teams = registrations.listClubs(Date.now()).clubs.flatMap((club) => club.teams);
+      const teams = registrations.listAdminTeams();
       const tournamentId = request.headers.get("x-tournament-id") ?? "20261220";
       return new Response(toCsv(registrationRows(teams)), {
         status: 200,
@@ -202,64 +145,38 @@ export async function handleApi(
       });
     }
 
-    if (path === "/api/admin/registrations" && request.method === "GET") {
-      superadminOnly(identity);
-      return jsonResponse(200, registrations.listClubs(Date.now()));
+    // Teams のモーダル（Admin の Edit）。見る・変える は Super Admin と SubAdmin、削除は Super Admin だけ。
+    if (path === "/api/admin/teams" && request.method === "GET") {
+      signedIn(identity);
+      return jsonResponse(200, { teams: registrations.listAdminTeams() });
     }
 
-    const adminRegistrationTeam = path.match(/^\/api\/admin\/registrations\/teams\/([^/]+)$/);
-    if (adminRegistrationTeam && ["PATCH", "DELETE"].includes(request.method)) {
-      superadminOnly(identity);
+    const adminTeam = path.match(/^\/api\/admin\/teams\/([^/]+)$/);
+    if (adminTeam && (request.method === "PUT" || request.method === "DELETE")) {
+      const who = request.method === "DELETE" ? superadminOnly(identity) : signedIn(identity);
       let teamId: string;
       try {
-        teamId = decodeURIComponent(adminRegistrationTeam[1]);
+        teamId = decodeURIComponent(adminTeam[1]);
       } catch {
         throw new BadRequestError("team id must be URL encoded");
       }
-      if (request.method === "PATCH") {
-        registrations.updateTeam(teamId, await readJsonBody(request), Date.now());
-      } else {
+      if (request.method === "DELETE") {
         registrations.deleteTeam(teamId);
+        return jsonResponse(200, { teams: registrations.listAdminTeams() });
       }
-      return jsonResponse(200, registrations.listClubs(Date.now()));
-    }
-
-    const adminRegistrationClub = path.match(/^\/api\/admin\/registrations\/clubs\/([^/]+)$/);
-    if (adminRegistrationClub && request.method === "PATCH") {
-      superadminOnly(identity);
-      let clubId: string;
-      try {
-        clubId = decodeURIComponent(adminRegistrationClub[1]);
-      } catch {
-        throw new BadRequestError("club id must be URL encoded");
-      }
-      registrations.updateClub(clubId, await readJsonBody(request), Date.now());
-      return jsonResponse(200, registrations.listClubs(Date.now()));
-    }
-
-    const logoUpload = path.match(/^\/api\/admin\/registrations\/clubs\/([^/]+)\/logo$/);
-    if (logoUpload && request.method === "PUT") {
-      superadminOnly(identity);
-      const body = (await readJsonBody(request)) as {
-        contentType?: unknown;
-        dataBase64?: unknown;
-      };
-      if (typeof body.contentType !== "string" || typeof body.dataBase64 !== "string") {
-        throw new BadRequestError("contentType and dataBase64 are required");
-      }
-      let clubId: string;
-      try {
-        clubId = decodeURIComponent(logoUpload[1]);
-      } catch {
-        throw new BadRequestError("club id must be URL encoded");
-      }
-      const logoId = registrations.setClubLogo(
-        clubId,
-        body.contentType,
-        body.dataBase64,
+      const saved = registrations.saveAdminTeam(
+        teamId,
+        await readJsonBody(request),
+        { canDelete: who.role === "superadmin" },
         Date.now(),
       );
-      return jsonResponse(200, { logoId });
+      // グループ分けの後なら、大会のチーム（順位表・試合）の名前とロゴも変える。
+      const state = store.syncRegistrationTeam(teamId, {
+        name: saved.teamName,
+        logoId: saved.logoId,
+      });
+      if (state) broadcast(state);
+      return jsonResponse(200, { teams: registrations.listAdminTeams() });
     }
 
     const clubLogo = path.match(/^\/api\/registration\/clubs\/([^/]+)\/logo$/);

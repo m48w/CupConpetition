@@ -6,7 +6,9 @@
 // - 本番には入れない（/api/env が "staging" でなければ止まる）。
 // - もう登録済みのチーム、選手がいるチームは飛ばすので、何回実行してもよい。
 // - 連絡先は架空のもの（sample@example.com / 09000000000）を全チームで共通に使う。
-//   本人確認は 15分に5回までなので、1回の確認で全チームの選手を登録するため。
+// - 選手は Admin が登録する（2026-11-27 から本人確認は無い）。Super Admin のパスワードを
+//   環境変数 SUPERADMIN_PASSWORD で渡す（画面やログには出さない）。
+//     SUPERADMIN_PASSWORD=... npm run seed:staging
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,22 +95,27 @@ async function main() {
   }
   console.log(`チーム: ${created} 件を新しく登録しました。`);
 
-  // 共通の連絡先で1回だけ本人確認し、全チームに選手を入れる。
-  const verify = await api("/api/registration/verify", {
-    method: "POST",
-    body: JSON.stringify({ email: CONTACT.email, phone: CONTACT.phone }),
-  });
-  if (!verify.response.ok) {
-    throw new Error(`本人確認に失敗: ${verify.response.status} ${JSON.stringify(verify.body)}`);
+  // Super Admin でログインし、選手がいないチームに選手を入れる。
+  const password = process.env.SUPERADMIN_PASSWORD;
+  if (!password) {
+    throw new Error("選手を入れるには環境変数 SUPERADMIN_PASSWORD が必要です。");
   }
-  const cookie = verify.response.headers
+  const login = await api("/api/login", {
+    method: "POST",
+    body: JSON.stringify({ username: "superadmin", password }),
+  });
+  if (!login.response.ok) {
+    throw new Error(`ログインに失敗: ${login.response.status} ${JSON.stringify(login.body)}`);
+  }
+  const cookie = login.response.headers
     .getSetCookie()
     .map((value) => value.split(";")[0])
     .join("; ");
 
+  const list = await api("/api/admin/teams", { method: "GET", headers: { cookie } });
   let filled = 0;
-  for (const team of verify.body.teams) {
-    if (team.memberCount > 0) {
+  for (const team of list.body.teams ?? []) {
+    if (team.members.length > 0) {
       console.log(`  - ${team.teamName}（選手は登録済み）`);
       continue;
     }
@@ -116,10 +123,17 @@ async function main() {
       name: `${team.teamName} Player ${index + 1}`,
       backNumber: index + 1,
     }));
-    const { response, body } = await api("/api/registration/members", {
-      method: "POST",
+    const { response, body } = await api(`/api/admin/teams/${encodeURIComponent(team.id)}`, {
+      method: "PUT",
       headers: { cookie },
-      body: JSON.stringify({ teamId: team.id, members }),
+      body: JSON.stringify({
+        clubName: team.clubName,
+        teamName: team.teamName,
+        representativeName: team.representativeName,
+        email: team.email,
+        phone: team.phone,
+        members,
+      }),
     });
     if (!response.ok) {
       throw new Error(`${team.teamName} の選手: ${response.status} ${JSON.stringify(body)}`);

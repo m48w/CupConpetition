@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { requestJson } from "../../utils/http";
 
 /** 公開の登録チーム（`GET /api/registration/teams`）。連絡先は含まない。 */
@@ -24,7 +24,7 @@ function loadOnce(): Promise<RegisteredTeam[]> {
   return shared;
 }
 
-/** 登録チームを読む。`teams` は読み込み中は null。 */
+/** 登録チームを読む。`teams` は読み込み中は null。`reload` は Admin が編集したあとに読み直す。 */
 export function useRegisteredTeams() {
   const [teams, setTeams] = useState<RegisteredTeam[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -41,5 +41,9 @@ export function useRegisteredTeams() {
       alive = false;
     };
   }, []);
-  return { teams, failed };
+  const reload = useCallback(async () => {
+    shared = null;
+    setTeams(await loadOnce());
+  }, []);
+  return { teams, failed, reload };
 }

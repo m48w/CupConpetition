@@ -160,6 +160,14 @@ export interface Store {
   generateSchedule(sampleData?: boolean): TournamentState;
   /** グループ分けを保存する。試合用チームを作り直し、試合は消す（試合開始後はできない）。 */
   setGroups(teams: GroupedTeamInput[], sampleData?: boolean): TournamentState;
+  /**
+   * 登録チームの名前・ロゴが変わったとき、大会のチーム（`registration_team_id` が同じもの）に反映する。
+   * 大会のチームが無ければ何もせず null を返す。
+   */
+  syncRegistrationTeam(
+    registrationTeamId: string,
+    team: { name: string; logoId: string | null },
+  ): TournamentState | null;
   /** 同点のチームの順番を手で決める（そのグループの全チームの並び）。 */
   setGroupOrder(groupId: string, teamIds: string[], sampleData?: boolean): TournamentState;
   /** 試合が始まっているか（グループ分けを変えられないか）。 */
@@ -921,6 +929,26 @@ export function createSqlStore(storage: DurableObjectStorage, defaultSampleData 
       return readMatches().some(
         (match) => match.status !== "SCHEDULED" || match.homeScore > 0 || match.awayScore > 0,
       );
+    },
+
+    syncRegistrationTeam(registrationTeamId, team) {
+      const target = sql
+        .exec<{ id: string }>(
+          "SELECT id FROM teams WHERE registration_team_id = ?",
+          registrationTeamId,
+        )
+        .toArray()[0];
+      if (!target) return null;
+      storage.transactionSync(() => {
+        sql.exec(
+          "UPDATE teams SET name = ?, logo_id = ? WHERE id = ?",
+          team.name,
+          team.logoId,
+          target.id,
+        );
+        bumpVersion();
+      });
+      return snapshot();
     },
 
     setGroups(input, sampleData = defaultSampleData) {

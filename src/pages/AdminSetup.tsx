@@ -29,6 +29,7 @@ import {
 } from "../features/tournament";
 import type { CardColor, Match, MatchStatus, SessionInfo, Team } from "../types";
 import { ApiError, requestJson } from "../utils/http";
+import { tournamentScopedUrl } from "../config";
 import { GroupBoard } from "../features/admin/grouping/GroupBoard";
 
 export function AdminSetup({
@@ -317,6 +318,15 @@ export function AdminSetup({
               ✦ Seed knockout teams
             </button>
             <ResetButton onReset={setup.resetTournament} disabled={offline} />
+            <h3>Registration data</h3>
+            <p>All registered teams with leader contacts and players (one row per player).</p>
+            <a
+              className="outline-button"
+              href={tournamentScopedUrl("/api/admin/registrations.csv")}
+              download
+            >
+              Download CSV
+            </a>
           </section>
         )}
       </div>

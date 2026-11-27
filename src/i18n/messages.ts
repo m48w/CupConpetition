@@ -227,18 +227,6 @@ export const messages = {
   "info.contact": { en: "Contact", my: "ဆက်သွယ်ရန်" },
 
   // ===== 登録状況 =====
-  "status.count": {
-    en: "{count} / {capacity} teams registered",
-    my: "အသင်း {capacity} သင်းအနက် {count} သင်း စာရင်းသွင်းပြီး",
-  },
-  "status.deadline": {
-    en: "Team registration closes on 6 December 2026 at 23:59 (Japan time).",
-    my: "အသင်း စာရင်းသွင်းချိန် 2026 ဒီဇင်ဘာ 6 · 23:59 (ဂျပန်စံတော်ချိန်) တွင် ပိတ်ပါမည်။",
-  },
-  "status.memberDeadline": {
-    en: "Player registration closes on 12 December 2026 at 23:59 (Japan time).",
-    my: "ကစားသမား စာရင်းသွင်းချိန် 2026 ဒီဇင်ဘာ 12 · 23:59 (ဂျပန်စံတော်ချိန်) တွင် ပိတ်ပါမည်။",
-  },
   "status.full": {
     en: "Registration is full. We cannot accept more teams.",
     my: "စာရင်းသွင်းမှု ပြည့်သွားပါပြီ။ အသင်းများ ထပ်မံ လက်မခံနိုင်ပါ။",
@@ -247,7 +235,6 @@ export const messages = {
     en: "Team registration is closed.",
     my: "အသင်း စာရင်းသွင်းချိန် ပြီးဆုံးပါပြီ။",
   },
-  "status.remaining": { en: "{count} places left", my: "နေရာ {count} ခု ကျန်သည်" },
 
   // ===== お知らせ =====
   "announce.close": { en: "Close this notice", my: "ဤကြေညာချက်ကို ပိတ်ရန်" },
@@ -279,30 +266,20 @@ export const messages = {
   // ===== 登録: 共通 =====
   "reg.header.sub": { en: "TEAM REGISTRATION", my: "အသင်း စာရင်းသွင်းခြင်း" },
   "reg.back": { en: "← Back to tournament", my: "← ပြိုင်ပွဲ စာမျက်နှာသို့" },
-  "reg.deadline.value": {
-    en: "12 December 2026 · 23:59 (Japan time)",
-    my: "2026 ဒီဇင်ဘာ 12 · 23:59 (ဂျပန်စံတော်ချိန်)",
-  },
   "reg.email": { en: "Email address", my: "အီးမေးလ်" },
   "reg.phone": { en: "Phone number", my: "ဖုန်းနံပါတ်" },
 
   // ===== 登録: チーム登録フォーム =====
-  "reg.form.eyebrow": { en: "JOIN THE TOURNAMENT", my: "ပြိုင်ပွဲတွင် ပါဝင်ရန်" },
   "reg.form.title": { en: "Team registration", my: "အသင်း စာရင်းသွင်းခြင်း" },
-  "reg.form.intro": {
-    en: "Register your club and your team (or teams) for Velocity Cup 2026. You can enter several teams from the same club in one form.",
-    my: "Velocity Cup 2026 အတွက် သင့်ကလပ်နှင့် အသင်း(များ)ကို စာရင်းသွင်းပါ။ ကလပ်တစ်ခုတည်းမှ အသင်းများစွာကို ဖောင်တစ်ခုတည်းဖြင့် စာရင်းသွင်းနိုင်ပါသည်။",
-  },
   "reg.clubName": { en: "Club name", my: "ကလပ်အမည်" },
-  "reg.multiple": {
-    en: "This club is entering more than one team",
-    my: "ဤကလပ်မှ အသင်းတစ်သင်းထက် ပို၍ ပါဝင်မည်",
-  },
+  "reg.multiTeam": { en: "More than one team", my: "အသင်း တစ်သင်းထက် ပို၍" },
+  "reg.multiLogo": { en: "A logo for each team", my: "အသင်းတိုင်းအတွက် လိုဂို" },
+  "reg.teamLogo": { en: "Logo for team {n}", my: "အသင်း {n} ၏ လိုဂို" },
   "reg.teamName": { en: "Team name", my: "အသင်းအမည်" },
   "reg.teamNameN": { en: "Team name {n}", my: "အသင်းအမည် {n}" },
   "reg.addTeam": { en: "Add another team name", my: "အသင်းအမည် ထပ်ထည့်ရန်" },
   "reg.removeTeam": { en: "Remove team name {n}", my: "အသင်းအမည် {n} ကို ဖယ်ရှားရန်" },
-  "reg.repName": { en: "Representative name", my: "ကိုယ်စားလှယ် အမည်" },
+  "reg.repName": { en: "Leader name", my: "ခေါင်းဆောင် အမည်" },
   "reg.logo": { en: "Club logo", my: "ကလပ် လိုဂို" },
   "reg.required": { en: "REQUIRED", my: "မဖြစ်မနေ" },
   "reg.logo.previewAlt": { en: "Selected club logo", my: "ရွေးထားသော ကလပ် လိုဂို" },
@@ -318,16 +295,14 @@ export const messages = {
   "reg.logo.change": { en: "Change logo", my: "လိုဂို ပြောင်းရန်" },
   "reg.logo.choose": { en: "Choose file", my: "ဖိုင် ရွေးရန်" },
   "reg.logo.remove": { en: "Remove selected logo", my: "ရွေးထားသော လိုဂိုကို ဖယ်ရှားရန်" },
-  "reg.logo.note": {
-    en: "Please always choose a logo. If your club already has a logo from an earlier registration, we keep the old logo. To change it, contact the organisers.",
-    my: "လိုဂိုကို အမြဲ ရွေးပါ။ ယခင်က စာရင်းသွင်းစဉ် ကလပ်လိုဂို ထည့်ပြီးသားဖြစ်ပါက ယခင်လိုဂိုကိုသာ ဆက်သုံးပါမည်။ ပြောင်းလိုပါက စီစဉ်သူများကို ဆက်သွယ်ပါ။",
-  },
   "reg.submitting": { en: "Sending…", my: "ပို့နေသည်…" },
   "reg.submitMany": { en: "Register teams", my: "အသင်းများ စာရင်းသွင်းရန်" },
   "reg.submitOne": { en: "Register team", my: "အသင်း စာရင်းသွင်းရန်" },
-  "reg.already": { en: "Already registered?", my: "စာရင်းသွင်းပြီးပြီလား?" },
-  "reg.goMembers": { en: "Register your players", my: "ကစားသမားများ စာရင်းသွင်းရန်" },
   "reg.err.noLogo": { en: "Please choose a club logo.", my: "ကလပ် လိုဂို ရွေးပါ။" },
+  "reg.err.noTeamLogo": {
+    en: "Please choose a logo for every team.",
+    my: "အသင်းတိုင်းအတွက် လိုဂို ရွေးပါ။",
+  },
   "reg.err.logoType": {
     en: "Choose a PNG, JPEG, or WebP logo.",
     my: "PNG, JPEG သို့မဟုတ် WebP လိုဂိုကို ရွေးပါ။",
@@ -346,86 +321,16 @@ export const messages = {
   },
 
   // ===== 登録: 完了 =====
-  "reg.done.memberEyebrow": { en: "PLAYERS ADDED", my: "ကစားသမားများ ထည့်ပြီး" },
-  "reg.done.title": { en: "Registration complete", my: "စာရင်းသွင်းမှု ပြီးပါပြီ" },
-  "reg.done.memberText": {
-    en: "Your players were added to the team.",
-    my: "ကစားသမားများကို အသင်းထဲ ထည့်ပြီးပါပြီ။",
-  },
-  "reg.done.backMembers": { en: "Back to team players", my: "အသင်း ကစားသမားများ စာမျက်နှာသို့" },
   "reg.done.eyebrow": { en: "REGISTRATION RECEIVED", my: "စာရင်းသွင်းမှု လက်ခံရရှိပြီး" },
   "reg.done.teamTitle": { en: "You’re registered", my: "စာရင်းသွင်းပြီးပါပြီ" },
   "reg.done.club": { en: "Club", my: "ကလပ်" },
   "reg.done.team": { en: "Team", my: "အသင်း" },
   "reg.done.teams": { en: "Teams", my: "အသင်းများ" },
-  "reg.done.rep": { en: "Representative", my: "ကိုယ်စားလှယ်" },
-  "reg.done.deadline": {
-    en: "Player registration deadline",
-    my: "ကစားသမား စာရင်းသွင်းရန် နောက်ဆုံးရက်",
-  },
-  "reg.done.registerMembers": { en: "Register players", my: "ကစားသမားများ စာရင်းသွင်းရန်" },
+  "reg.done.rep": { en: "Leader", my: "ခေါင်းဆောင်" },
   "reg.done.another": {
     en: "Register another team for this club",
     my: "ဤကလပ်အတွက် အခြားအသင်း စာရင်းသွင်းရန်",
   },
-
-  // ===== 登録: 代表者確認 =====
-  "reg.verify.eyebrow": { en: "PLAYER REGISTRATION", my: "ကစားသမား စာရင်းသွင်းခြင်း" },
-  "reg.verify.title": { en: "Verify your team", my: "သင့်အသင်းကို အတည်ပြုပါ" },
-  "reg.verify.intro": {
-    en: "Enter the email address and phone number you used when you registered your team.",
-    my: "အသင်း စာရင်းသွင်းစဉ်က အသုံးပြုခဲ့သော အီးမေးလ်နှင့် ဖုန်းနံပါတ်ကို ထည့်ပါ။",
-  },
-  "reg.verify.checking": { en: "Checking…", my: "စစ်ဆေးနေသည်…" },
-  "reg.verify.submit": { en: "Verify", my: "အတည်ပြုရန်" },
-  "reg.verify.select": { en: "Choose your team", my: "သင့်အသင်းကို ရွေးပါ" },
-  "reg.verify.continue": { en: "Continue", my: "ဆက်သွားရန်" },
-  "reg.verify.failed": {
-    en: "We could not verify your team. Please try again.",
-    my: "သင့်အသင်းကို အတည်ပြု၍ မရပါ။ ပြန်ကြိုးစားပါ။",
-  },
-
-  // ===== 登録: メンバー登録 =====
-  "reg.members.expired": {
-    en: "Your session has ended. Please verify your team again.",
-    my: "အချိန်ကုန်သွားပါပြီ။ သင့်အသင်းကို ထပ်မံ အတည်ပြုပါ။",
-  },
-  "reg.members.loadError": {
-    en: "Could not load your players.",
-    my: "ကစားသမားများကို ဖွင့်၍ မရပါ။",
-  },
-  "reg.members.bothFields": {
-    en: "Enter both the name and the shirt number for each player.",
-    my: "ကစားသမားတိုင်းအတွက် အမည်နှင့် အင်္ကျီနံပါတ် နှစ်ခုလုံး ထည့်ပါ။",
-  },
-  "reg.members.atLeastOne": {
-    en: "Enter at least one player.",
-    my: "ကစားသမား အနည်းဆုံး တစ်ဦး ထည့်ပါ။",
-  },
-  "reg.members.saveError": {
-    en: "The players could not be registered.",
-    my: "ကစားသမားများကို စာရင်းသွင်း၍ မရပါ။",
-  },
-  "reg.members.endError": {
-    en: "Could not end this session. Please try again.",
-    my: "ဤအကြိမ်ကို ပိတ်၍ မရပါ။ ပြန်ကြိုးစားပါ။",
-  },
-  "reg.members.loading": { en: "Loading your team…", my: "သင့်အသင်းကို ဖွင့်နေသည်…" },
-  "reg.members.countLabel": { en: "Registered players:", my: "စာရင်းသွင်းပြီး ကစားသမား:" },
-  "reg.members.deadline": { en: "Deadline: {date}", my: "နောက်ဆုံးရက်: {date}" },
-  "reg.members.closed": {
-    en: "Player registration is closed.",
-    my: "ကစားသမား စာရင်းသွင်းချိန် ပြီးဆုံးပါပြီ။",
-  },
-  "reg.members.playerName": { en: "Player name", my: "ကစားသမား အမည်" },
-  "reg.members.backNumber": { en: "Shirt number", my: "အင်္ကျီနံပါတ်" },
-  "reg.members.saving": { en: "Saving…", my: "သိမ်းနေသည်…" },
-  "reg.members.submit": { en: "Register players", my: "ကစားသမားများ စာရင်းသွင်းရန်" },
-  "reg.members.full": {
-    en: "This team has the maximum number of players (11).",
-    my: "ဤအသင်းတွင် ကစားသမား အများဆုံး (11 ဦး) ပြည့်ပါပြီ။",
-  },
-  "reg.members.switch": { en: "Verify a different team", my: "အခြားအသင်းကို အတည်ပြုရန်" },
 
   // ===== サーバーのエラー（code ごと） =====
   "err.generic": {
@@ -471,14 +376,6 @@ export const messages = {
     en: "Too many tries. Please wait 15 minutes and try again.",
     my: "သတ်မှတ်ထားသည့် အကြိမ်အရေအတွက်ထက်ကျော်လွန်သွားပါသဖြင့် နောက် ၁၅ မိနစ် စောင့်ပြီး ပြန်ကြိုးစားပါ။",
   },
-  "err.CONTACT_NOT_VERIFIED": {
-    en: "We could not find a team with this email and phone number. Please check them.",
-    my: "ဤအီးမေးလ်နှင့် ဖုန်းနံပါတ်ဖြင့် အသင်း မတွေ့ပါ။ ပြန်လည်စစ်ဆေးပါ။",
-  },
-  "err.VERIFY_REQUIRED": {
-    en: "Please verify your team again.",
-    my: "သင့်အသင်းကို ထပ်မံ အတည်ပြုပါ။",
-  },
   "err.FORBIDDEN": {
     en: "You cannot change this team. Please verify again.",
     my: "ဤအသင်းကို ပြောင်းလဲ၍ မရပါ။ ထပ်မံ အတည်ပြုပါ။",
@@ -500,10 +397,6 @@ export const messages = {
   "err.REGISTRATION_CLOSED": {
     en: "Team registration closed on 6 December 2026 at 23:59.",
     my: "2026 ဒီဇင်ဘာ 6 · 23:59 အထိသာ အသင်းစာရင်ပေးသွင်းနိုင်မည်ဖြစ်ပါသည်",
-  },
-  "err.MEMBER_REGISTRATION_CLOSED": {
-    en: "Player registration closed on 12 December 2026 at 23:59 .",
-    my: "ကစားသမား စာရင်းသွင်းချိန် 2026 ဒီဇင်ဘာ 12 · 23:59 အထိသာစာရင်းပေးသွင်းနိုင်ပါမည်ဖြစ်ပါသည်",
   },
 } as const satisfies Record<string, { en: string; my?: string }>;
 
