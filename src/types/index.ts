@@ -81,6 +81,35 @@ export interface Announcement {
   updatedAt: string;
 }
 
+/** 英語とミャンマー語の文（ミャンマー語が空なら英語を出す）。 */
+export interface LocalText {
+  en: string;
+  my: string;
+}
+
+/** Home で Super Admin が編集する欄（2026-12-07）。 */
+export interface HomeContent {
+  matchRules: {
+    durations: { label: LocalText; value: LocalText }[];
+    standingsIntro: LocalText;
+    standings: LocalText[];
+    standingsNote: LocalText;
+  };
+  /** 大会ルールの行。空なら「coming soon」の文を出す。 */
+  rules: LocalText[];
+  info: {
+    date: LocalText;
+    time: LocalText;
+    venueName: LocalText;
+    address: LocalText;
+    addressJa: string;
+    mapUrl: string;
+    facebookUrl: string;
+  };
+}
+
+export type HomeSection = keyof HomeContent;
+
 export interface TournamentState {
   version: number;
   updatedAt: string;
@@ -94,6 +123,8 @@ export interface TournamentState {
   goals?: Goal[];
   /** 試合で記録したカード（記録した順）。 */
   cards?: MatchCard[];
+  /** Home の編集できる欄（保存されていない欄は最初の値）。 */
+  homeContent?: HomeContent;
 }
 
 /** WebSocket でサーバーが送るメッセージ。 */

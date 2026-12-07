@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Cross Test Cases / 相互テスト書
 
-- **Version / 版**: 1.8.0 (2026-12-07: match duration and standings rules on Home (I-09); 2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
+- **Version / 版**: 1.9.0 (2026-12-07: Super Admin edits Home content (I-10, I-11); 2026-12-07: match duration and standings rules on Home (I-09); 2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
 - **Date / 作成日**: 2026-11-07
 - **Target / 対象**: Velocity Cup 2026 web app (public pages, team & player registration, admin console) / 大会Webアプリ（公開ページ・チーム登録・選手登録・管理画面）
 - **Related / 関連文書**: `docs/仕様書.md`, `docs/試合進行_仕様書.md`, `docs/得点者_仕様書.md`, `docs/グループ分け_仕様書.md`
@@ -208,6 +208,8 @@ Tell the other testers before starting. / 始める前にほかのテスター�
 | I-07 | While the chosen team is playing (LIVE).<br>選んだチームが試合中のとき。 | The live score is shown in "My team".<br>「My team」に試合中のスコアが出る。 | PC | | |
 | I-08 | (Organiser) Set the device clock to 2026-12-20 09:00 JST or later and open Home.<br>（担当者）端末の時計を 2026-12-20 9:00 JST 以降にして Home を開く。 | The countdown is not shown.<br>カウントダウンが出ない。 | PC | | |
 | I-09 | Check the section above "Competition rules" (EN and Myanmar).<br>「Competition rules」の上の欄を見る（英語・ミャンマー語）。 | "Match Duration and Group Standings Rules": Group stage 12 minutes; Round of 16 – Semi-finals 7-minute halves · 1-minute break; Final 10-minute halves · 3-minute break. Standings: points → goal difference → goals scored → head-to-head → penalty shoot-out; top 2 go to the Round of 16. No sideways scroll on phones.<br>試合時間（グループ12分、R16〜準決勝 7分ハーフ・休憩1分、決勝 10分ハーフ・休憩3分）と順位の決め方（勝ち点→得失点差→総得点→直接対決→PK、上位2チーム進出）が出る。スマホで横スクロールしない。 | All | | |
+| I-10 | Sign in as `superadmin`, open Home. Press "✎ Edit" on "Competition rules", add 2 rules (English + Myanmar), Save. Keep another browser (signed out) on Home.<br>`superadmin` でログインして Home を開く。「Competition rules」の「✎ Edit」で2行（英語・ミャンマー語）を足して Save。別のブラウザー（ログアウト中）で Home を開いておく。 | The rules appear as a numbered list in both browsers without reload; Myanmar shows the Myanmar text (English if empty). Signed out / `subadmin1`: no Edit buttons.<br>両方のブラウザーで再読み込みなしに番号付きで出る。ミャンマー語の画面はミャンマー語（空なら英語）。ログアウト中・`subadmin1` には Edit ボタンが無い。 | PC | | |
+| I-11 | Edit "Match Duration and Group Standings Rules" (change a time, move a row with ↑↓, delete a row) and "Competition Information" (venue, Google Maps URL `http://…`, then `https://…`). Try Cancel once.<br>試合時間・順位の欄（時間を変える、↑↓で動かす、行を消す）と「Competition Information」（会場、地図 URL を `http://…`、次に `https://…`）を直す。Cancel も1回試す。 | Saved changes show at once. `http://` URL is refused with a message. Cancel keeps the old content. The heading says "Competition Information".<br>保存した内容がすぐ出る。`http://` はメッセージで断られる。Cancel で元のまま。見出しは「Competition Information」。 | PC, iPhone | | |
 
 ### J. Matches page / Matches 画面
 
@@ -399,7 +401,7 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | F. Sign-in and permissions | 9 | | | | |
 | G. Registration data (CSV) | 2 | | | | |
 | H. Groups and schedule | 12 | | | | |
-| I. Home / My team | 9 | | | | |
+| I. Home / My team | 11 | | | | |
 | J. Matches | 5 | | | | |
 | K. Match control | 11 | | | | |
 | L. Real-time | 4 | | | | |
@@ -412,4 +414,4 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | S. Connection loss | 3 | | | | |
 | T. Devices | 5 | | | | |
 | U. Security | 4 | | | | |
-| **Total / 合計** | **165** | | | | |
+| **Total / 合計** | **167** | | | | |

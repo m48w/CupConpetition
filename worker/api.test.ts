@@ -832,6 +832,32 @@ test("GET /api/registration/status は登録数と締め切りを返す", async 
   });
 });
 
+test("Home の情報: Super Admin だけが欄ごとに保存でき、state で配る", async () => {
+  const before = await readState();
+  expect(before.homeContent?.matchRules.durations[0].value.en).toBe("12 minutes");
+  expect(before.homeContent?.rules).toEqual([]);
+  const body = { rules: [{ en: "Fair play", my: "" }] };
+  expect((await call("/api/admin/home-content/rules", json("PUT", body))).status).toBe(401);
+  expect((await call("/api/admin/home-content/rules", json("PUT", body, court1))).status).toBe(403);
+  const bad = await call(
+    "/api/admin/home-content/info",
+    json("PUT", { ...before.homeContent!.info, mapUrl: "javascript:alert(1)" }, superadmin),
+  );
+  expect(bad.status).toBe(400);
+  expect(await bad.json()).toMatchObject({ code: "INVALID_HOME_CONTENT" });
+  expect((await call("/api/admin/home-content/other", json("PUT", body, superadmin))).status).toBe(
+    400,
+  );
+  const saved = await call("/api/admin/home-content/rules", json("PUT", body, superadmin));
+  expect(saved.status).toBe(200);
+  const state = (await saved.json()) as TournamentState;
+  expect(state.version).toBeGreaterThan(before.version);
+  expect(state.homeContent?.rules).toEqual([{ en: "Fair play", my: "" }]);
+  // ほかの欄は最初の値のまま。
+  expect(state.homeContent?.info.venueName.en).toBe("FUT MESSE Ebie");
+  await call("/api/admin/home-content/rules", json("PUT", { rules: [] }, superadmin));
+});
+
 test("お知らせ: Super Admin だけが作成・変更・削除でき、state で配信される", async () => {
   const body = { bodyEn: "Kick-off is 30 minutes late.", bodyMy: "", level: "warning" };
   expect((await call("/api/admin/announcements", json("POST", body))).status).toBe(401);

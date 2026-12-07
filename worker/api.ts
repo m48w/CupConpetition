@@ -1,4 +1,4 @@
-import type { CardColor, Match, Stage, TournamentState } from "../src/types";
+import type { CardColor, HomeSection, Match, Stage, TournamentState } from "../src/types";
 import type { Identity } from "./auth";
 import { registrationRows, toCsv } from "./csv";
 import { jsonResponse } from "./http";
@@ -335,6 +335,13 @@ export async function handleApi(
         }
       }
       return mutated(store.setGroups(teams, sampleData));
+    }
+
+    const homeContentTarget = path.match(/^\/api\/admin\/home-content\/([^/]+)$/);
+    if (homeContentTarget && request.method === "PUT") {
+      superadminOnly(identity);
+      const section = homeContentTarget[1] as HomeSection;
+      return mutated(store.setHomeContent(section, await readJsonBody(request), sampleData));
     }
 
     if (path === "/api/announcements" && request.method === "GET") {

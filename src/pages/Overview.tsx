@@ -5,7 +5,32 @@ import { useI18n } from "../i18n/useI18n";
 import { MyTeamCard } from "../features/tournament/components/MyTeamCard";
 import { useMyTeam } from "../features/tournament/hooks/useMyTeam";
 import { TournamentInfoSection } from "../features/info/TournamentInfoSection";
-import type { Match } from "../types";
+import type { HomeContent, HomeSection, Match, SessionInfo } from "../types";
+import { DEFAULT_HOME_CONTENT, pickText } from "../features/home/content";
+import { MatchRulesFields, RulesFields, SectionEditor } from "../features/home/HomeContentEditors";
+import type { ReactNode } from "react";
+
+/** Super Admin のときだけ Edit を付ける。 */
+function Editable<S extends HomeSection>({
+  enabled,
+  section,
+  value,
+  fields,
+  view,
+}: {
+  enabled: boolean;
+  section: S;
+  value: HomeContent[S];
+  fields: (draft: HomeContent[S], setDraft: (next: HomeContent[S]) => void) => ReactNode;
+  view: ReactNode;
+}) {
+  if (!enabled) return <>{view}</>;
+  return (
+    <SectionEditor section={section} value={value} view={view}>
+      {fields}
+    </SectionEditor>
+  );
+}
 
 /** 最初の試合（2026-12-20 9:00 JST）。カウントダウンはここまで。 */
 const EVENT_DATE = new Date("2026-12-20T00:00:00.000Z");
@@ -28,8 +53,18 @@ const UNITS = [
   ["seconds", "home.countdown.seconds"],
 ] as const;
 
-export function Overview({ matches }: { matches: Match[] }) {
-  const { t } = useI18n();
+export function Overview({
+  matches,
+  homeContent,
+  session,
+}: {
+  matches: Match[];
+  homeContent: HomeContent | null;
+  session: SessionInfo | null;
+}) {
+  const { lang, t } = useI18n();
+  const content = homeContent ?? DEFAULT_HOME_CONTENT;
+  const superadmin = session?.role === "superadmin";
   const teams = useTeams();
   const live = matches.filter(isOnPitch);
   const { myTeam, chooseMyTeam } = useMyTeam(teams);
@@ -100,38 +135,45 @@ export function Overview({ matches }: { matches: Match[] }) {
         </div>
       </section>
 
-      {/* 試合時間と順位の決め方（2026-12-07）。表示だけ。日程・タイマーのデータは変えていない。 */}
+      {/* 試合時間と順位の決め方（2026-12-07）。表示だけ。日程・タイマーのデータは変えていない。
+          中身は Super Admin が Edit で直せる（homeContent）。 */}
       <section className="overview-section match-rules-section">
         <div className="section-heading">
           <div>
             <h2>{t("home.matchRules.title")}</h2>
           </div>
         </div>
-        <div className="match-rules">
-          <div>
-            <h3>{t("home.matchRules.duration")}</h3>
-            <dl className="match-rules-durations">
-              <dt>{t("home.matchRules.group")}</dt>
-              <dd>{t("home.matchRules.groupTime")}</dd>
-              <dt>{t("home.matchRules.r16ToSf")}</dt>
-              <dd>{t("home.matchRules.r16ToSfTime")}</dd>
-              <dt>{t("home.matchRules.final")}</dt>
-              <dd>{t("home.matchRules.finalTime")}</dd>
-            </dl>
-          </div>
-          <div>
-            <h3>{t("home.matchRules.standings")}</h3>
-            <p className="muted">{t("home.matchRules.points")}</p>
-            <ol className="match-rules-order">
-              <li>{t("home.matchRules.order1")}</li>
-              <li>{t("home.matchRules.order2")}</li>
-              <li>{t("home.matchRules.order3")}</li>
-              <li>{t("home.matchRules.order4")}</li>
-              <li>{t("home.matchRules.order5")}</li>
-            </ol>
-            <p className="muted">{t("home.matchRules.qualify")}</p>
-          </div>
-        </div>
+        <Editable
+          enabled={superadmin}
+          section="matchRules"
+          value={content.matchRules}
+          fields={(draft, setDraft) => <MatchRulesFields draft={draft} setDraft={setDraft} />}
+          view={
+            <div className="match-rules">
+              <div>
+                <h3>{t("home.matchRules.duration")}</h3>
+                <dl className="match-rules-durations">
+                  {content.matchRules.durations.map((row, index) => (
+                    <div key={index} className="match-rules-duration">
+                      <dt>{pickText(row.label, lang)}</dt>
+                      <dd>{pickText(row.value, lang)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <div>
+                <h3>{t("home.matchRules.standings")}</h3>
+                <p className="muted">{pickText(content.matchRules.standingsIntro, lang)}</p>
+                <ol className="match-rules-order">
+                  {content.matchRules.standings.map((row, index) => (
+                    <li key={index}>{pickText(row, lang)}</li>
+                  ))}
+                </ol>
+                <p className="muted">{pickText(content.matchRules.standingsNote, lang)}</p>
+              </div>
+            </div>
+          }
+        />
       </section>
 
       <section className="overview-section rules-section">
@@ -140,12 +182,28 @@ export function Overview({ matches }: { matches: Match[] }) {
             <h2>{t("home.rules.title")}</h2>
           </div>
         </div>
-        <div className="rules-placeholder">
-          <p>{t("home.rules.soon")}</p>
-        </div>
+        <Editable
+          enabled={superadmin}
+          section="rules"
+          value={content.rules}
+          fields={(draft, setDraft) => <RulesFields draft={draft} setDraft={setDraft} />}
+          view={
+            content.rules.length > 0 ? (
+              <ol className="competition-rules">
+                {content.rules.map((row, index) => (
+                  <li key={index}>{pickText(row, lang)}</li>
+                ))}
+              </ol>
+            ) : (
+              <div className="rules-placeholder">
+                <p>{t("home.rules.soon")}</p>
+              </div>
+            )
+          }
+        />
       </section>
 
-      <TournamentInfoSection />
+      <TournamentInfoSection info={content.info} editable={superadmin} />
     </>
   );
 }

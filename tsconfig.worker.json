@@ -18,6 +18,7 @@
     "src/features/tournament/schedule.ts",
     "src/features/tournament/progression.ts",
     "src/features/tournament/goals.ts",
-    "src/features/tournament/timer.ts"
+    "src/features/tournament/timer.ts",
+    "src/features/home/content.ts"
   ]
 }

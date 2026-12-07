@@ -3,7 +3,15 @@ import * as client from "../api/client";
 import { parseServerMessage, reconnectDelay, socketUrl } from "../api/socket";
 import { shouldApply } from "../api/version";
 import { applyMatchPatch } from "../logic";
-import type { Announcement, Goal, Match, MatchCard, Team, TournamentState } from "../../../types";
+import type {
+  Announcement,
+  Goal,
+  Match,
+  MatchCard,
+  Team,
+  TournamentState,
+  HomeContent,
+} from "../../../types";
 import { ApiError } from "../../../utils/http";
 import { getTournamentId } from "../../../config";
 
@@ -30,6 +38,7 @@ export function useTournamentState({ onUnauthorized }: { onUnauthorized?: () => 
   const [groupOrders, setGroupOrders] = useState<Record<string, string[]>>({});
   const [goals, setGoals] = useState<Goal[]>([]);
   const [cards, setCards] = useState<MatchCard[]>([]);
+  const [homeContent, setHomeContent] = useState<HomeContent | null>(null);
   const [connection, setConnection] = useState<ConnectionState>("connecting");
   const [error, setError] = useState<string | null>(null);
   const versionRef = useRef(0);
@@ -45,6 +54,7 @@ export function useTournamentState({ onUnauthorized }: { onUnauthorized?: () => 
     setGroupOrders(state.groupOrders ?? {});
     setGoals(state.goals ?? []);
     setCards(state.cards ?? []);
+    setHomeContent(state.homeContent ?? null);
   }, []);
 
   /** A mutating call's response, which may land after a newer SSE push. */
@@ -142,6 +152,7 @@ export function useTournamentState({ onUnauthorized }: { onUnauthorized?: () => 
     groupOrders,
     goals,
     cards,
+    homeContent,
     connection,
     error,
     /** Drops the error banner, e.g. after signing back in makes it stale. */

@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Agent Review & Test Plan / エージェント用レビュー・テスト書
 
-- **Version / 版**: 1.3.0 (2026-11-27: team registration switches, Admin player editing in the Teams dialog, member login removed; 2026-11-20: Top Scorers tab on Groups; 2026-11-20: Home/Groups/Knockout text removed, Favorite Team, Facebook button, Matches toolbar in one row, 2nd yellow as one row)
+- **Version / 版**: 1.4.0 (2026-12-07: Home content editing; 2026-11-27: team registration switches, Admin player editing in the Teams dialog, member login removed; 2026-11-20: Top Scorers tab on Groups; 2026-11-20: Home/Groups/Knockout text removed, Favorite Team, Facebook button, Matches toolbar in one row, 2nd yellow as one row)
 - **Date / 作成日**: 2026-11-19
 - **Reader / 読む人**: an AI agent (or developer) who reviews and tests the whole app on a local machine / ローカルでアプリ全体をレビュー・テストする AI エージェント（または開発者）
 - **Target / 対象**: commit `e55edd3` or later on `main` / `main` の `e55edd3` 以降
@@ -337,6 +337,7 @@ Pick these IDs from `GET /api/state` / `GET /api/state` から選ぶ:
 | API-58 | `DELETE /api/admin/teams/<id>` with `$SUB1`; with `$SUPER` on a team in a group; on a test team. Old routes `POST /api/registration/verify`, `GET /api/admin/registrations` | 403 / 409 `TEAM_IN_GROUP` / 200; old routes 404 | | |
 | API-59 | `GET /api/registration/teams` (public) | No e-mail / phone / representative name in the response | | |
 | API-60 | Announcements: create (EN 301 chars → 400), create 4 visible → `GET /api/announcements` returns newest 3; `$SUB1` create → 403 | as written | | |
+| API-61 | `PUT /api/admin/home-content/rules` `{rules:[{en:"x",my:""}]}` without cookie / `$SUB1` / `$SUPER`; `PUT …/info` with `mapUrl: "javascript:alert(1)"`; `PUT …/other` | 401 / 403 / 200 (state `homeContent.rules` updated, version +1); 400 `INVALID_HOME_CONTENT`; 400 | | |
 
 ---
 
@@ -352,6 +353,7 @@ Use Playwright (Chromium) on `http://localhost:5173`. Collect console errors and
 | UI-01 | Open `/` | Redirect to `/20261220/`; yellow TEST SITE bar | | |
 | UI-02 | Home before 2026-12-20 09:00 JST | Countdown, "first match at 9:00", "Favorite Team", teams strip with logos (no "THE CLUBS", no registered count), rules (no "PLAY FAIR"), info, Contact "Facebook" button (new tab), Google Maps button | | |
 | UI-03 | Home: choose My team, reload | Next match and group rank shown; kept after reload | | |
+| UI-03b | Home as `superadmin`: "✎ Edit" on the 3 sections (Match Duration…, Competition rules, Competition Information); add / move / delete rows, Save, Cancel; second context sees changes live | Edit only for Super Admin; empty rows dropped; https only; live update; heading "Competition Information" | | |
 | UI-04 | Set `localStorage['vc.myTeam.20261220']='NOPE'`, reload | My team resets, no crash | | |
 | UI-05 | Switch to မြန်မာ, go to every page, reload | Myanmar text, `<html lang="my">`, kept after reload; names not translated | | |
 | UI-06 | Matches: default | Small switches Groups off (time order), All matches off (unfinished only) and team select in one row on PC and iPhone; no "Team" label | | |

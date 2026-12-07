@@ -10,8 +10,16 @@ import {
 import { goalMinute, tracksScorers } from "../src/features/tournament/goals";
 import { elapsedSeconds } from "../src/features/tournament/timer";
 import { buildTournamentSchedule, GROUP_IDS, TBD } from "../src/features/tournament/schedule";
+import {
+  DEFAULT_HOME_CONTENT,
+  HOME_SECTIONS,
+  HomeContentError,
+  validateHomeSection,
+} from "../src/features/home/content";
 import type {
   Announcement,
+  HomeContent,
+  HomeSection,
   AnnouncementLevel,
   Goal,
   CardColor,
@@ -71,7 +79,8 @@ export type StoreErrorCode =
   | "INVALID_CARD"
   | "UNKNOWN_CARD"
   | "INVALID_ANNOUNCEMENT"
-  | "UNKNOWN_ANNOUNCEMENT";
+  | "UNKNOWN_ANNOUNCEMENT"
+  | "INVALID_HOME_CONTENT";
 
 /** 公開するお知らせの最大件数。 */
 export const MAX_PUBLIC_ANNOUNCEMENTS = 3;
@@ -207,6 +216,8 @@ export interface Store {
   createAnnouncement(input: AnnouncementInput, sampleData?: boolean): TournamentState;
   updateAnnouncement(id: string, input: AnnouncementInput, sampleData?: boolean): TournamentState;
   deleteAnnouncement(id: string, sampleData?: boolean): TournamentState;
+  /** Home の1つの欄を保存する（Super Admin）。 */
+  setHomeContent(section: HomeSection, value: unknown, sampleData?: boolean): TournamentState;
 }
 
 const SCHEMA = [
@@ -269,6 +280,12 @@ const SCHEMA = [
      minute INTEGER NOT NULL,
      created_at TEXT NOT NULL,
      source_card_id TEXT
+   )`,
+  // Home の編集できる欄（2026-12-07）。欄ごとに JSON で持つ。無い欄は最初の値を使う。
+  `CREATE TABLE IF NOT EXISTS home_content (
+     section TEXT PRIMARY KEY,
+     data TEXT NOT NULL,
+     updated_at TEXT NOT NULL
    )`,
   `CREATE TABLE IF NOT EXISTS announcements (
      id TEXT PRIMARY KEY,
@@ -657,7 +674,28 @@ export function createSqlStore(storage: DurableObjectStorage, defaultSampleData 
       groupOrders: readGroupOrders(readMatches()),
       goals: readGoals(),
       cards: readCards(),
+      homeContent: readHomeContent(),
     };
+  };
+
+  /** 保存した欄と最初の値を合わせた Home の中身。壊れた行は最初の値に戻す。 */
+  const readHomeContent = (): HomeContent => {
+    const content: HomeContent = structuredClone(DEFAULT_HOME_CONTENT);
+    for (const row of sql
+      .exec<{ section: string; data: string }>("SELECT section, data FROM home_content")
+      .toArray()) {
+      if (!HOME_SECTIONS.includes(row.section as HomeSection)) continue;
+      try {
+        const section = row.section as HomeSection;
+        const saved = JSON.parse(row.data) as unknown;
+        // rules は行の配列のまま保存している。確かめる関数は { rules } の形で受け取る。
+        const input = section === "rules" ? { rules: saved } : saved;
+        Object.assign(content, { [section]: validateHomeSection(section, input) });
+      } catch {
+        // 壊れたデータは無視して最初の値を出す。
+      }
+    }
+    return content;
   };
 
   const ensureTeamsEditable = (sampleData: boolean) => {
@@ -1235,6 +1273,34 @@ export function createSqlStore(storage: DurableObjectStorage, defaultSampleData 
 
     listAnnouncements() {
       return readAnnouncements(false);
+    },
+
+    setHomeContent(section, value, sampleData = defaultSampleData) {
+      ensureInitialized(sampleData);
+      if (!HOME_SECTIONS.includes(section)) {
+        throw new StoreError(`unknown home section: ${section}`, "INVALID_HOME_CONTENT");
+      }
+      let data: unknown;
+      try {
+        data = validateHomeSection(section, value);
+      } catch (error) {
+        if (error instanceof HomeContentError) {
+          throw new StoreError(error.message, "INVALID_HOME_CONTENT");
+        }
+        throw error;
+      }
+      const now = new Date().toISOString();
+      storage.transactionSync(() => {
+        sql.exec(
+          `INSERT INTO home_content (section, data, updated_at) VALUES (?, ?, ?)
+           ON CONFLICT(section) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
+          section,
+          JSON.stringify(data),
+          now,
+        );
+        bumpVersion();
+      });
+      return snapshot();
     },
 
     createAnnouncement(input, sampleData = defaultSampleData) {

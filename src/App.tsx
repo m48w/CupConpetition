@@ -77,6 +77,7 @@ function App() {
     groupOrders,
     goals,
     cards,
+    homeContent,
     connection,
     error,
     patchMatch,
@@ -185,7 +186,10 @@ function App() {
           <main className="main-content">
             <AnnouncementBar announcements={announcements} />
             <Routes>
-              <Route path="/" element={<Overview matches={matches} />} />
+              <Route
+                path="/"
+                element={<Overview matches={matches} homeContent={homeContent} session={session} />}
+              />
               {/* Info ページは Home の下の「大会情報」にまとめた。古いリンクは Home へ。 */}
               <Route path="/info" element={<Navigate to="/" replace />} />
               <Route path="/teams" element={<Teams session={session} />} />

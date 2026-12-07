@@ -3803,3 +3803,122 @@ footer {
     margin-bottom: 8px;
   }
 }
+.match-rules-duration {
+  display: contents;
+}
+.competition-rules {
+  margin: 0;
+  padding-left: 22px;
+}
+.competition-rules li {
+  padding: 4px 0;
+}
+
+/* Home の編集（Super Admin だけ。英語だけ） */
+.home-edit-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin: -6px 0 10px;
+}
+.home-edit-button {
+  min-height: 44px;
+}
+.home-editor {
+  display: grid;
+  gap: 14px;
+}
+.home-field-label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.home-text-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 8px;
+}
+.home-text-pair .home-field-label {
+  grid-column: 1 / -1;
+}
+.home-editor input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.home-plain-input {
+  display: grid;
+  gap: 4px;
+}
+.home-rows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.home-rows legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.home-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.home-row-number {
+  padding-top: 24px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.home-row-fields {
+  display: grid;
+  gap: 8px;
+}
+.home-row-buttons {
+  display: flex;
+  gap: 4px;
+  padding-top: 18px;
+}
+.home-row-buttons button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--subtle-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.home-row-buttons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.home-add-row {
+  justify-self: start;
+  min-height: 44px;
+}
+.home-editor-actions {
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .home-text-pair {
+    grid-template-columns: 1fr;
+  }
+  .home-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-row-number {
+    padding-top: 0;
+  }
+  .home-row-buttons {
+    padding-top: 0;
+  }
+}
