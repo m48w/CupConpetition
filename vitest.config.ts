@@ -24,7 +24,8 @@ export default defineConfig({
                 // テストはサンプル大会（test）を使うので、テスト環境として動かす。
                 // 本番の動きは api.test.ts で env を上書きして確認する。
                 APP_ENV: "staging",
-                REGISTRATION_LIMITS: "on",
+                // テストは日付に関係なく動くよう、締め切り・定員を見ない（制限は RegistrationStore のテストで日付を決めて確かめる）。
+                REGISTRATION_LIMITS: "off",
               },
             },
           }),

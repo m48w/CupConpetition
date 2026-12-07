@@ -81,6 +81,46 @@ export const messages = {
     en: "Teams will appear here after the groups are decided.",
     my: "အုပ်စုများ သတ်မှတ်ပြီးနောက် အသင်းများကို ဤနေရာတွင် ပြသပါမည်။",
   },
+  "home.matchRules.title": {
+    en: "Match Duration and Group Standings Rules",
+    my: "ပွဲချိန်နှင့် အုပ်စု အဆင့်သတ်မှတ်ပုံ",
+  },
+  "home.matchRules.duration": { en: "Match duration", my: "ပွဲချိန်" },
+  "home.matchRules.group": { en: "Group stage", my: "အုပ်စုအဆင့်" },
+  "home.matchRules.groupTime": { en: "12 minutes", my: "12 မိနစ်" },
+  "home.matchRules.r16ToSf": {
+    en: "Round of 16 – Semi-finals",
+    my: "16 သင်းအဆင့် – အကြိုဗိုလ်လုပွဲ",
+  },
+  "home.matchRules.r16ToSfTime": {
+    en: "7-minute halves · 1-minute break",
+    my: "ပိုင်းတစ်ပိုင်း 7 မိနစ် · နားချိန် 1 မိနစ်",
+  },
+  "home.matchRules.final": { en: "Final", my: "ဗိုလ်လုပွဲ" },
+  "home.matchRules.finalTime": {
+    en: "10-minute halves · 3-minute break",
+    my: "ပိုင်းတစ်ပိုင်း 10 မိနစ် · နားချိန် 3 မိနစ်",
+  },
+  "home.matchRules.standings": { en: "Group standings", my: "အုပ်စု အဆင့်" },
+  "home.matchRules.points": {
+    en: "Win 3 points · Draw 1 point · Loss 0 points. Teams are ranked by:",
+    my: "နိုင် 3 မှတ် · သရေ 1 မှတ် · ရှုံး 0 မှတ်။ အဆင့်ကို အောက်ပါအတိုင်း သတ်မှတ်သည်:",
+  },
+  "home.matchRules.order1": { en: "Points", my: "ရမှတ်" },
+  "home.matchRules.order2": { en: "Goal difference", my: "ဂိုးကွာခြားချက်" },
+  "home.matchRules.order3": { en: "Goals scored", my: "သွင်းဂိုး" },
+  "home.matchRules.order4": {
+    en: "Head-to-head (points, goal difference, goals scored between the tied teams)",
+    my: "တိုက်ရိုက်ယှဉ်ပြိုင်မှု (တူညီနေသော အသင်းများကြားရှိ ရမှတ်၊ ဂိုးကွာခြားချက်၊ သွင်းဂိုး)",
+  },
+  "home.matchRules.order5": {
+    en: "If teams are still level, a penalty shoot-out decides the order.",
+    my: "ထိုသို့ပင် တူနေပါက ပင်နယ်တီ ကန်ခြင်းဖြင့် အဆင့်ကို ဆုံးဖြတ်သည်။",
+  },
+  "home.matchRules.qualify": {
+    en: "The top 2 teams of each group go to the Round of 16.",
+    my: "အုပ်စုတစ်ခုစီမှ ထိပ်ဆုံး 2 သင်း 16 သင်းအဆင့်သို့ တက်မည်။",
+  },
   "home.rules.title": { en: "Competition rules", my: "ပြိုင်ပွဲ စည်းမျဉ်းများ" },
   "home.rules.soon": {
     en: "The Competition rules will be announced soon.",

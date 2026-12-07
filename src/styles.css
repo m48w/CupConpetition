@@ -3756,3 +3756,50 @@ footer {
     justify-items: center;
   }
 }
+
+/* Home: 試合時間と順位の決め方 */
+.match-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.match-rules h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+.match-rules-durations {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+}
+.match-rules-durations dt {
+  color: var(--text-2);
+}
+.match-rules-durations dd {
+  margin: 0;
+  font-weight: 600;
+}
+.match-rules-order {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+.match-rules-order li {
+  padding: 3px 0;
+}
+.match-rules p {
+  margin: 0;
+  font-size: 13px;
+}
+@media (max-width: 767px) {
+  .match-rules {
+    grid-template-columns: 1fr;
+  }
+  .match-rules-durations {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .match-rules-durations dd {
+    margin-bottom: 8px;
+  }
+}

@@ -167,6 +167,7 @@ Velocity Cup 2026 の大会運営画面を、ブラウザーから確認・操�
 - Top Scorers の移動（2026-11-20）: Knockout の下から Groups ページのタブ「Top Scorers」（`/groups/scorers`）へ。詳細は `docs/得点ランキング移動_仕様書.md`。
 - Wiki の移動（2026-11-27）: GitHub の Wiki のページを全部 `docs/wiki/` に移した（Repo を Private にするため。無料プランの Private では Wiki が使えない）。一覧は `docs/wiki/Home.md`。
 - チーム登録・選手登録の変更（2026-11-27）: 登録画面はスイッチ（More than one team・A logo for each team）、チームごとのロゴ（`registration_teams.logo_id`）。本人確認と選手登録画面を廃止し、選手は Admin が公開の Teams のモーダル（Edit）で登録（削除は Super Admin だけ）。管理画面の Team registrations を廃止、CSV は SUPERADMIN SETUP。`npm run seed:staging` は `SUPERADMIN_PASSWORD` が必要。詳細は `docs/チーム登録変更_仕様書.md`・`docs/チーム登録変更_設計書.md`。
+- 試合時間と順位の決め方（2026-12-07）: Home の Competition rules の上に表示（表示だけ。日程・タイマーは変えていない）。同点の5番目は PK。`docs/wiki/20261207.md`。
 - エージェント用テスト書（2026-11-19）: `docs/テスト書/エージェント用テスト書_AgentTestPlan.md`。ローカルでのレビュー・テスト手順（AT・CR・SP・API・UI・RS）。結果は `docs/テスト書/エージェントテスト結果_<日付>.md`。
 
 ## 主な確認内容

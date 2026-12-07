@@ -100,6 +100,40 @@ export function Overview({ matches }: { matches: Match[] }) {
         </div>
       </section>
 
+      {/* 試合時間と順位の決め方（2026-12-07）。表示だけ。日程・タイマーのデータは変えていない。 */}
+      <section className="overview-section match-rules-section">
+        <div className="section-heading">
+          <div>
+            <h2>{t("home.matchRules.title")}</h2>
+          </div>
+        </div>
+        <div className="match-rules">
+          <div>
+            <h3>{t("home.matchRules.duration")}</h3>
+            <dl className="match-rules-durations">
+              <dt>{t("home.matchRules.group")}</dt>
+              <dd>{t("home.matchRules.groupTime")}</dd>
+              <dt>{t("home.matchRules.r16ToSf")}</dt>
+              <dd>{t("home.matchRules.r16ToSfTime")}</dd>
+              <dt>{t("home.matchRules.final")}</dt>
+              <dd>{t("home.matchRules.finalTime")}</dd>
+            </dl>
+          </div>
+          <div>
+            <h3>{t("home.matchRules.standings")}</h3>
+            <p className="muted">{t("home.matchRules.points")}</p>
+            <ol className="match-rules-order">
+              <li>{t("home.matchRules.order1")}</li>
+              <li>{t("home.matchRules.order2")}</li>
+              <li>{t("home.matchRules.order3")}</li>
+              <li>{t("home.matchRules.order4")}</li>
+              <li>{t("home.matchRules.order5")}</li>
+            </ol>
+            <p className="muted">{t("home.matchRules.qualify")}</p>
+          </div>
+        </div>
+      </section>
+
       <section className="overview-section rules-section">
         <div className="section-heading">
           <div>
