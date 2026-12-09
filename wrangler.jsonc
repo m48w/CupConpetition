@@ -3,8 +3,10 @@
   "name": "velocity-cup",
   "main": "./worker/index.ts",
   "compatibility_date": "2026-09-01",
+  "workers_dev": true,
   // 本番。テスト環境は下の env.staging（別の Worker・別のデータ）。
   "vars": { "APP_ENV": "production", "REGISTRATION_LIMITS": "on" },
+  "routes": [{ "pattern": "velocitycup2026.com", "custom_domain": true }],
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
@@ -33,6 +35,7 @@
     "staging": {
       "name": "velocity-cup-staging",
       "vars": { "APP_ENV": "staging", "REGISTRATION_LIMITS": "off" },
+      "routes": [],
       "durable_objects": {
         "bindings": [{ "name": "TOURNAMENT", "class_name": "TournamentRoom" }],
       },
