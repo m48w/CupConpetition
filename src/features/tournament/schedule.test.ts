@@ -5,6 +5,7 @@ import {
   findCourtConflicts,
   GROUP_IDS,
   GROUP_MATCH_MINUTES,
+  MATCH_BREAK_MINUTES,
   matchEndMs,
   TBD,
 } from "./schedule";
@@ -40,7 +41,7 @@ describe("buildTournamentSchedule", () => {
     expect(findCourtConflicts(schedule)).toEqual([]);
   });
 
-  test("同一チームの試合間隔が15分以上", () => {
+  test("同一チームの試合間隔が18分以上", () => {
     const byTeam = new Map<string, Match[]>();
     for (const match of schedule.filter((m) => m.stage === "GROUP")) {
       for (const teamId of [match.homeTeamId, match.awayTeamId]) {
@@ -57,7 +58,9 @@ describe("buildTournamentSchedule", () => {
       for (let i = 1; i < ordered.length; i += 1) {
         const restMinutes =
           (Date.parse(ordered[i].scheduledStart) - matchEndMs(ordered[i - 1])) / 60_000;
-        expect(restMinutes, `${teamId} の休憩`).toBeGreaterThanOrEqual(GROUP_MATCH_MINUTES);
+        expect(restMinutes, `${teamId} の休憩`).toBeGreaterThanOrEqual(
+          GROUP_MATCH_MINUTES + MATCH_BREAK_MINUTES * 2,
+        );
       }
     }
   });
@@ -92,17 +95,17 @@ describe("buildTournamentSchedule", () => {
     expect(slots.size).toBe(31);
   });
 
-  test("試合時間は R16 18分・準々決勝と準決勝 15分（7分ハーフ+1分）・決勝 23分（10分ハーフ+3分）", () => {
+  test("試合時間はグループ12分、R16・準々決勝14分、準決勝20分、決勝30分", () => {
     const minutes = (stage: Match["stage"]) =>
       new Set(schedule.filter((m) => m.stage === stage).map((m) => m.durationMinutes));
     expect(minutes("GROUP")).toEqual(new Set([GROUP_MATCH_MINUTES]));
-    expect(minutes("R16")).toEqual(new Set([18]));
-    expect(minutes("QF")).toEqual(new Set([15]));
-    expect(minutes("SF")).toEqual(new Set([15]));
-    expect(minutes("FINAL")).toEqual(new Set([23]));
+    expect(minutes("R16")).toEqual(new Set([14]));
+    expect(minutes("QF")).toEqual(new Set([14]));
+    expect(minutes("SF")).toEqual(new Set([20]));
+    expect(minutes("FINAL")).toEqual(new Set([30]));
   });
 
-  test("各ラウンドは前のラウンド終了の18分後に始まる", () => {
+  test("各ラウンドは前のラウンド終了の3分後に始まる", () => {
     const stages: Match["stage"][] = ["GROUP", "R16", "QF", "SF", "FINAL"];
     for (let i = 1; i < stages.length; i += 1) {
       const previousEnd = Math.max(
@@ -111,13 +114,13 @@ describe("buildTournamentSchedule", () => {
       const start = Math.min(
         ...schedule.filter((m) => m.stage === stages[i]).map((m) => Date.parse(m.scheduledStart)),
       );
-      expect((start - previousEnd) / 60_000, `${stages[i - 1]} → ${stages[i]}`).toBe(18);
+      expect((start - previousEnd) / 60_000, `${stages[i - 1]} → ${stages[i]}`).toBe(3);
     }
   });
 
-  test("最終試合の終了は 2026-12-20 19:59 JST", () => {
+  test("最終試合の終了は 2026-12-20 19:03 JST", () => {
     const finish = Math.max(...schedule.map(matchEndMs));
-    expect(new Date(finish).toISOString()).toBe("2026-12-20T10:59:00.000Z");
+    expect(new Date(finish).toISOString()).toBe("2026-12-20T10:03:00.000Z");
   });
 
   test("同じ入力から常に同じ出力を返す", () => {

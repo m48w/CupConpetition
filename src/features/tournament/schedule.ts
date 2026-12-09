@@ -1,9 +1,9 @@
 import type { Match, Team } from "../../types";
 
 export const COURT_COUNT = 3;
-export const GROUP_MATCH_MINUTES = 15;
-/** ラウンド間の休憩。グループ戦終了から R16 開始までも同じ。 */
-export const ROUND_BREAK_MINUTES = 18;
+export const GROUP_MATCH_MINUTES = 12;
+/** 各試合・ラウンドの間に空ける時間。 */
+export const MATCH_BREAK_MINUTES = 3;
 export const TOURNAMENT_START = "2026-12-20T09:00:00+09:00";
 /** Court 3 はこの時刻から使える。それより前は Court 1・2 のみ。 */
 export const COURT_3_OPENS_AT = "2026-12-20T12:15:00+09:00";
@@ -22,12 +22,12 @@ export const R16_SEEDS = [
   ["E1", "D2"],
 ] as const;
 
-/** 試合時間はハーフタイム込み。QF・SF は7分ハーフ+1分、決勝は10分ハーフ+3分。 */
+/** durationMinutes はプレー時間。ハーフタイムは含めず、各試合の間に3分空ける。 */
 const KNOCKOUT_ROUNDS = [
-  { stage: "R16", count: 8, minutes: 18, sourcePrefix: null },
-  { stage: "QF", count: 4, minutes: 7 * 2 + 1, sourcePrefix: "R16" },
-  { stage: "SF", count: 2, minutes: 7 * 2 + 1, sourcePrefix: "QF" },
-  { stage: "FINAL", count: 1, minutes: 10 * 2 + 3, sourcePrefix: "SF" },
+  { stage: "R16", count: 8, minutes: 7 * 2, sourcePrefix: null },
+  { stage: "QF", count: 4, minutes: 7 * 2, sourcePrefix: "R16" },
+  { stage: "SF", count: 2, minutes: 10 * 2, sourcePrefix: "QF" },
+  { stage: "FINAL", count: 1, minutes: 15 * 2, sourcePrefix: "SF" },
 ] as const;
 
 interface Pairing {
@@ -78,9 +78,9 @@ function buildGroupPairings(teams: Team[]): Pairing[] {
 }
 
 /**
- * 15分スロットへ貪欲に詰める。
+ * 15分スロット（12分の試合 + 3分の間隔）へ貪欲に詰める。
  * 制約: 1スロットの試合数は `courtsAt(スロット番号)` まで、同一スロットに同じ
- * チームは1回まで、直前スロットに出たチームは選ばない（休憩15分以上）。
+ * チームは1回まで、直前スロットに出たチームは選ばない（試合間隔18分以上）。
  */
 function packIntoSlots(pairings: Pairing[], courtsAt: (slotIndex: number) => number): Pairing[][] {
   const remaining = new Map<string, number>();
@@ -134,8 +134,8 @@ function packIntoSlots(pairings: Pairing[], courtsAt: (slotIndex: number) => num
 
 /**
  * 全95試合を未開始状態で生成する。
- * グループ戦は 09:00 から15分刻み（Court 3 は 12:15 から）、ノックアウトは
- * グループ戦終了の18分後から始め、ラウンド間にも18分の休憩を挟む。
+ * グループ戦は 09:00 から15分刻み（12分試合 + 3分の間隔、Court 3 は 12:15 から）。
+ * ノックアウトは前の試合・ラウンド終了から3分空けて始める。
  */
 export function buildTournamentSchedule(teams: Team[]): Match[] {
   const pairings = buildGroupPairings(teams);
@@ -164,7 +164,7 @@ export function buildTournamentSchedule(teams: Team[]): Match[] {
   );
 
   const knockoutMatches: Match[] = [];
-  let roundStartMs = slotStartMs(slots.length) + ROUND_BREAK_MINUTES * 60_000;
+  let roundStartMs = slotStartMs(slots.length) + (GROUP_MATCH_MINUTES + MATCH_BREAK_MINUTES) * 60_000;
 
   for (const round of KNOCKOUT_ROUNDS) {
     for (let index = 0; index < round.count; index += 1) {
@@ -173,7 +173,9 @@ export function buildTournamentSchedule(teams: Team[]): Match[] {
         id: `${round.stage}-${index + 1}`,
         stage: round.stage,
         court: (index % COURT_COUNT) + 1,
-        scheduledStart: new Date(roundStartMs + row * round.minutes * 60_000).toISOString(),
+        scheduledStart: new Date(
+          roundStartMs + row * (round.minutes + MATCH_BREAK_MINUTES) * 60_000,
+        ).toISOString(),
         durationMinutes: round.minutes,
         status: "SCHEDULED",
         homeTeamId: TBD,
@@ -191,7 +193,7 @@ export function buildTournamentSchedule(teams: Team[]): Match[] {
       });
     }
     const rows = Math.ceil(round.count / COURT_COUNT);
-    roundStartMs += (rows * round.minutes + ROUND_BREAK_MINUTES) * 60_000;
+    roundStartMs += rows * (round.minutes + MATCH_BREAK_MINUTES) * 60_000;
   }
 
   return [...groupMatches, ...knockoutMatches];

@@ -9,17 +9,38 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
         value: { en: "12 minutes", my: "12 မိနစ်" },
       },
       {
-        label: { en: "Round of 16 – Semi-finals", my: "16 သင်းအဆင့် – အကြိုဗိုလ်လုပွဲ" },
+        label: { en: "Round of 16", my: "16 သင်းအဆင့်" },
         value: {
-          en: "7-minute halves · 1-minute break",
-          my: "ပိုင်းတစ်ပိုင်း 7 မိနစ် · နားချိန် 1 မိနစ်",
+          en: "7-minute halves",
+          my: "ပိုင်းတစ်ပိုင်း 7 မိနစ်",
+        },
+      },
+      {
+        label: { en: "Quarter-finals", my: "ကွာတားဖိုင်နယ်" },
+        value: {
+          en: "7-minute halves",
+          my: "ပိုင်းတစ်ပိုင်း 7 မိနစ်",
+        },
+      },
+      {
+        label: { en: "Semi-finals", my: "ဆီမီးဖိုင်နယ်" },
+        value: {
+          en: "10-minute halves",
+          my: "ပိုင်းတစ်ပိုင်း 10 မိနစ်",
         },
       },
       {
         label: { en: "Final", my: "ဗိုလ်လုပွဲ" },
         value: {
-          en: "10-minute halves · 3-minute break",
-          my: "ပိုင်းတစ်ပိုင်း 10 မိနစ် · နားချိန် 3 မိနစ်",
+          en: "15-minute halves",
+          my: "ပိုင်းတစ်ပိုင်း 15 မိနစ်",
+        },
+      },
+      {
+        label: { en: "Break between matches", my: "ပွဲများကြား နားချိန်" },
+        value: {
+          en: "3 minutes",
+          my: "3 မိနစ်",
         },
       },
     ],

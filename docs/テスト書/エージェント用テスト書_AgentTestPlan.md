@@ -170,7 +170,7 @@ Read the files and answer each point. For each problem write: file, line, what i
 | CR-18 | `worker/store.ts` | Goals: only from QF; `+` adds a goal and 1 point in one step; `−` removes the last goal of that team; changing the scorer does not change the score; PK goals are not counted. / 得点者のルール | | |
 | CR-19 | `worker/store.ts` | Cards: match must be started; registered player only (null → `INVALID_PLAYER`); 2nd yellow of the same player in the same match adds a red with `source_card_id`; 3rd yellow adds no red; deleting the 2nd yellow deletes its red; cards are removed by reset/initialize/regroup and by `pruneCards`. / カードのルール | | |
 | CR-20 | `worker/store.ts` | Card minute = `goalMinute(elapsedSeconds(match, now))`. Check PAUSED and LIVE after resume. / カードの分の計算 | | |
-| CR-21 | `src/features/tournament/schedule.ts` | 95 matches, no court clash, ≥ 15 min between a team's matches, no Court 3 before 12:15, last match ends 19:59. Works for 16〜40 teams. / スケジュールの制約 | | |
+| CR-21 | `src/features/tournament/schedule.ts` | 95 matches, no court clash, ≥ 18 min between a team's matches, no Court 3 before 12:15, last match ends 19:03. Works for 16〜40 teams. / スケジュールの制約 | | |
 | CR-22 | `worker/registration.ts` | Registration: 40-team limit and deadlines only when `REGISTRATION_LIMITS=on`; batch is all-or-nothing; team name unique; max 11 members; back number ≥ 0 and unique in team; member deadline 2026-12-12 23:59:59 JST. / 登録のルール | | |
 | CR-23 | `worker/registration.ts`, `worker/api.ts` | `PUT /api/admin/teams/:id`: one transaction; SubAdmin cannot delete players (403); players with goals/cards cannot be deleted (409 `MEMBER_HAS_RECORDS`); swapping back numbers works; club rename affects all teams of the club; logo only this team; tournament team name/logo synced (`syncRegistrationTeam`). `DELETE`: Super Admin only, 409 `TEAM_IN_GROUP`, last team deletes the club. / Admin の編集 API のルール | | |
 | CR-24 | `worker/room.ts` | WebSocket: every change bumps `version` once and sends the full state; ping/pong; hibernation-safe. / WebSocket の配信 | | |
@@ -393,7 +393,7 @@ Use Playwright (Chromium) on `http://localhost:5173`. Collect console errors and
 | UI-30 | Initialize (confirm) | Teams and matches empty; registrations kept | | |
 | UI-31 | Groups: drag teams with the mouse into A〜H; tap a team → "Move here" | Moves; "Unsaved changes"; max 5 per group | | |
 | UI-32 | "Reset to saved", then arrange again and "Save groups" | Reset restores; Save creates teams with club logos | | |
-| UI-33 | "Generate schedule" with a group of 1 team, then with all valid | Message "Group X needs at least 2 teams"; then 95 matches; Schedule check text "95 matches, no court clashes, finishing 19:59." | | |
+| UI-33 | "Generate schedule" with a group of 1 team, then with all valid | Message "Group X needs at least 2 teams"; then 95 matches; Schedule check text "95 matches, no court clashes, finishing 19:03." | | |
 | UI-34 | Match select default and filters (Court, Stage, Status) | Not finished only, time order; counts change | | |
 | UI-35 | Start → Pause → Resume → Finish | Buttons per status; big status + timer; after Finish the next match on the same court is selected | | |
 | UI-36 | ＋/− score before start | Disabled | | |
