@@ -45,7 +45,8 @@ interface TeamDraft {
 function logoProblem(file: File | null | undefined): MessageKey | null {
   if (!file || file.size === 0) return "reg.err.noLogo";
   if (!LOGO_TYPES.includes(file.type)) return "reg.err.logoType";
-  if (file.size > 1_000_000) return "reg.err.logoSize";
+  // 元のファイルは 5MB まで。送る前に 256px の WebP に縮める（サーバーの上限は 1MB のまま）。
+  if (file.size > 5_000_000) return "reg.err.logoSize";
   return null;
 }
 
@@ -288,15 +289,15 @@ function RegistrationForm() {
           </div>
           <label>
             {t("reg.repName")}
-            <input name="representativeName" autoComplete="name" maxLength={120} required />
+            <input name="representativeName" autoComplete="name" maxLength={120} />
           </label>
           <label>
             {t("reg.phone")}
-            <input name="phone" type="tel" autoComplete="tel" required />
+            <input name="phone" type="tel" autoComplete="tel" />
           </label>
           <label>
             {t("reg.email")}
-            <input name="email" type="email" autoComplete="email" maxLength={254} required />
+            <input name="email" type="email" autoComplete="email" maxLength={254} />
           </label>
           {!perTeamLogo && (
             <div className="registration-logo-field">
@@ -431,8 +432,12 @@ function RegistrationComplete() {
         <dd>{firstTeam.clubName}</dd>
         <dt>{summary.length > 1 ? t("reg.done.teams") : t("reg.done.team")}</dt>
         <dd>{summary.map((team) => team.teamName).join(", ")}</dd>
-        <dt>{t("reg.done.rep")}</dt>
-        <dd>{firstTeam.representativeName}</dd>
+        {firstTeam.representativeName && (
+          <>
+            <dt>{t("reg.done.rep")}</dt>
+            <dd>{firstTeam.representativeName}</dd>
+          </>
+        )}
       </dl>
       <div className="registration-complete-logos">
         {summary

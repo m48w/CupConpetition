@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Agent Review & Test Plan / エージェント用レビュー・テスト書
 
-- **Version / 版**: 1.4.0 (2026-12-07: Home content editing; 2026-11-27: team registration switches, Admin player editing in the Teams dialog, member login removed; 2026-11-20: Top Scorers tab on Groups; 2026-11-20: Home/Groups/Knockout text removed, Favorite Team, Facebook button, Matches toolbar in one row, 2nd yellow as one row)
+- **Version / 版**: 1.5.0 (2026-12-10: optional contacts, 5 MB logo; 2026-12-07: Home content editing; 2026-11-27: team registration switches, Admin player editing in the Teams dialog, member login removed; 2026-11-20: Top Scorers tab on Groups; 2026-11-20: Home/Groups/Knockout text removed, Favorite Team, Facebook button, Matches toolbar in one row, 2nd yellow as one row)
 - **Date / 作成日**: 2026-11-19
 - **Reader / 読む人**: an AI agent (or developer) who reviews and tests the whole app on a local machine / ローカルでアプリ全体をレビュー・テストする AI エージェント（または開発者）
 - **Target / 対象**: commit `e55edd3` or later on `main` / `main` の `e55edd3` 以降
@@ -238,7 +238,7 @@ For each line, check `docs/仕様書.md` (section in brackets) against the code 
 | SP-26 | Scorers from QF and cards on all matches (registered players only, 2nd yellow → red, sent-off players can still get cards) | 9.3, カード記録_仕様書 | | |
 | SP-27 | Super Admin setup: Seed knockout, TEST TOOLS, Schedule check text, Reset with confirm | 9.4 | | |
 | SP-28 | API table in 10.1 and 15.4 matches the real routes (find routes that exist but are not documented, and the opposite) | 10.1, 15.4 | | |
-| SP-29 | Registration form: no text above the form, switches More than one team / A logo for each team, fields per state, per-team logos required, logo resize to 256px WebP, 40-team limit, deadline; `/verify` and `/members` go to `/` | 15.2 | | |
+| SP-29 | Registration form: no text above the form, switches More than one team / A logo for each team, fields per state, per-team logos required, logo up to 5 MB and resized to 256px WebP, contacts optional, 40-team limit, deadline; `/verify` and `/members` go to `/` | 15.2 | | |
 | SP-30 | Initialize, group drag & drop / tap-to-move, Save/Reset to saved, Generate schedule rules (2〜5 teams per group) | 17 | | |
 
 ---
@@ -338,6 +338,7 @@ Pick these IDs from `GET /api/state` / `GET /api/state` から選ぶ:
 | API-59 | `GET /api/registration/teams` (public) | No e-mail / phone / representative name in the response | | |
 | API-60 | Announcements: create (EN 301 chars → 400), create 4 visible → `GET /api/announcements` returns newest 3; `$SUB1` create → 403 | as written | | |
 | API-61 | `PUT /api/admin/home-content/rules` `{rules:[{en:"x",my:""}]}` without cookie / `$SUB1` / `$SUPER`; `PUT …/info` with `mapUrl: "javascript:alert(1)"`; `PUT …/other` | 401 / 403 / 200 (state `homeContent.rules` updated, version +1); 400 `INVALID_HOME_CONTENT`; 400 | | |
+| API-62 | `POST /api/registration/teams` with empty `representativeName`/`email`/`phone`; with `email: "abc"`; with `phone: "123"`; `PUT /api/admin/teams/<id>` with empty contacts | 201; 400 `INVALID_EMAIL`; 400 `INVALID_PHONE`; 200 | | |
 
 ---
 

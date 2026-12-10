@@ -44,15 +44,11 @@ export function TeamContact({ team }: { team: AdminTeam }) {
   return (
     <dl className="team-roster-contact">
       <dt>Leader</dt>
-      <dd>{team.representativeName}</dd>
+      <dd>{team.representativeName || "—"}</dd>
       <dt>Phone</dt>
-      <dd>
-        <a href={`tel:${team.phone}`}>{team.phone}</a>
-      </dd>
+      <dd>{team.phone ? <a href={`tel:${team.phone}`}>{team.phone}</a> : "—"}</dd>
       <dt>Email</dt>
-      <dd>
-        <a href={`mailto:${team.email}`}>{team.email}</a>
-      </dd>
+      <dd>{team.email ? <a href={`mailto:${team.email}`}>{team.email}</a> : "—"}</dd>
     </dl>
   );
 }
@@ -106,8 +102,8 @@ export function TeamEditor({
       }
       members.push({ ...(row.id ? { id: row.id } : {}), name, backNumber: number });
     }
-    if (logo && (!LOGO_TYPES.includes(logo.file.type) || logo.file.size > 1_000_000)) {
-      setError("The logo must be PNG, JPEG or WebP and 1 MB or smaller.");
+    if (logo && (!LOGO_TYPES.includes(logo.file.type) || logo.file.size > 5_000_000)) {
+      setError("The logo must be PNG, JPEG or WebP and 5 MB or smaller.");
       return;
     }
     setBusy(true);
@@ -180,20 +176,15 @@ export function TeamEditor({
         </label>
         <label>
           Leader name
-          <input
-            name="representativeName"
-            defaultValue={team.representativeName}
-            maxLength={120}
-            required
-          />
+          <input name="representativeName" defaultValue={team.representativeName} maxLength={120} />
         </label>
         <label>
           Phone
-          <input name="phone" type="tel" defaultValue={team.phone} required />
+          <input name="phone" type="tel" defaultValue={team.phone} />
         </label>
         <label>
           Email
-          <input name="email" type="email" defaultValue={team.email} maxLength={254} required />
+          <input name="email" type="email" defaultValue={team.email} maxLength={254} />
         </label>
       </div>
       <div className="team-editor-members">

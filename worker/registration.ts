@@ -100,6 +100,18 @@ const normalizePhone = (value: string) => {
   const digits = value.replace(/[^\d]/g, "");
   return digits.startsWith("81") ? `0${digits.slice(2)}` : digits;
 };
+/** 空か、正しい形のメール。 */
+const validOptionalEmail = (email: string) =>
+  email === "" || (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+
+/** 空か、正しい形の電話番号（数字にして10〜15桁）。 */
+const validOptionalPhone = (rawPhone: string, phone: string) =>
+  rawPhone === "" ||
+  (rawPhone.length <= 32 &&
+    /^\+?[0-9\s().-]+$/.test(rawPhone) &&
+    phone.length >= 10 &&
+    phone.length <= 15);
+
 function validateLogoData(contentType: string, dataBase64: string): void {
   if (!["image/png", "image/jpeg", "image/webp"].includes(contentType)) {
     throw new RegistrationError("Logo must be PNG, JPEG, or WebP.", "INVALID_LOGO_TYPE", 400);
@@ -148,21 +160,17 @@ export function validateTeamRegistration(value: unknown): TeamRegistrationInput 
   const email = normalizeEmail(rawEmail);
   const rawPhone = typeof input.phone === "string" ? input.phone.trim() : "";
   const phone = normalizePhone(rawPhone);
-  if (!clubName || !teamName || !representativeName || !email || !phone) {
+  // Leader name・Email・Phone は任意（2026-12-10）。入れたときだけ形を確かめる。
+  if (!clubName || !teamName) {
     throw new RegistrationError("Complete all required fields.", "REQUIRED_FIELD", 400);
   }
   if ([clubName, teamName, representativeName].some((text) => text.length > 120)) {
     throw new RegistrationError("Names must be 120 characters or fewer.", "INVALID_INPUT", 400);
   }
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!validOptionalEmail(email)) {
     throw new RegistrationError("Enter a valid email address.", "INVALID_EMAIL", 400);
   }
-  if (
-    rawPhone.length > 32 ||
-    !/^\+?[0-9\s().-]+$/.test(rawPhone) ||
-    phone.length < 10 ||
-    phone.length > 15
-  ) {
+  if (!validOptionalPhone(rawPhone, phone)) {
     throw new RegistrationError("Enter a valid phone number.", "INVALID_PHONE", 400);
   }
   const logoContentType =
@@ -588,14 +596,9 @@ export class RegistrationStore {
       clubName.length > 120 ||
       !teamName ||
       teamName.length > 120 ||
-      !representativeName ||
       representativeName.length > 120 ||
-      email.length > 254 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      rawPhone.length > 32 ||
-      !/^\+?[0-9\s().-]+$/.test(rawPhone) ||
-      phone.length < 10 ||
-      phone.length > 15
+      !validOptionalEmail(email) ||
+      !validOptionalPhone(rawPhone, phone)
     ) {
       throw new RegistrationError("Enter valid team and contact details.", "INVALID_INPUT", 400);
     }

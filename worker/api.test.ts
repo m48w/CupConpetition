@@ -231,10 +231,69 @@ test("チーム登録は必須連絡先を検証し、チーム名の重複を�
     phone: "09012345678",
     ...validLogo,
   };
+  // 連絡先は任意（2026-12-10）。入れたときだけ形を確かめる。
+  const badEmail = await call(
+    "/api/registration/teams",
+    json("POST", { ...registration, email: "not-an-email" }),
+  );
+  expect(await badEmail.json()).toMatchObject({ code: "INVALID_EMAIL" });
+  const badPhone = await call(
+    "/api/registration/teams",
+    json("POST", { ...registration, phone: "123" }),
+  );
+  expect(await badPhone.json()).toMatchObject({ code: "INVALID_PHONE" });
   expect(
-    (await call("/api/registration/teams", json("POST", { ...registration, email: "" }))).status,
+    (await call("/api/registration/teams", json("POST", { ...registration, teamName: "" }))).status,
   ).toBe(400);
   expect((await call("/api/registration/teams", json("POST", registration))).status).toBe(201);
+  const noContact = await call(
+    "/api/registration/teams",
+    json("POST", {
+      teamName: `No Contact ${crypto.randomUUID()}`,
+      representativeName: "",
+      email: "",
+      phone: "",
+      ...validLogo,
+    }),
+  );
+  expect(noContact.status).toBe(201);
+  const { registration: created } = (await noContact.json()) as {
+    registration: { id: string; clubName: string; teamName: string };
+  };
+  expect(created.clubName).toBe(created.teamName);
+  // Admin の編集でも連絡先を空のまま保存できる。
+  const savedEmpty = await call(
+    `/api/admin/teams/${created.id}`,
+    json(
+      "PUT",
+      {
+        clubName: created.clubName,
+        teamName: created.teamName,
+        representativeName: "",
+        email: "",
+        phone: "",
+        members: [],
+      },
+      superadmin,
+    ),
+  );
+  expect(savedEmpty.status).toBe(200);
+  const badAdminEmail = await call(
+    `/api/admin/teams/${created.id}`,
+    json(
+      "PUT",
+      {
+        clubName: created.clubName,
+        teamName: created.teamName,
+        representativeName: "",
+        email: "bad",
+        phone: "",
+        members: [],
+      },
+      superadmin,
+    ),
+  );
+  expect(badAdminEmail.status).toBe(400);
   const duplicate = await call("/api/registration/teams", json("POST", registration));
   expect(duplicate.status).toBe(409);
 });

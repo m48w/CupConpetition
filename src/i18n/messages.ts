@@ -291,8 +291,8 @@ export const messages = {
   "reg.logo.previewAlt": { en: "Selected club logo", my: "ရွေးထားသော ကလပ် လိုဂို" },
   "reg.logo.add": { en: "Add your club logo", my: "ကလပ် လိုဂို ထည့်ရန်" },
   "reg.logo.hint": {
-    en: "Required · PNG, JPEG or WebP · up to 1 MB · used by all teams in this club",
-    my: "မဖြစ်မနေ · PNG, JPEG သို့မဟုတ် WebP · 1 MB အထိ · ကလပ်ရှိ အသင်းအားလုံး အတူသုံးမည်",
+    en: "Required · PNG, JPEG or WebP · up to 5 MB · used by all teams in this club",
+    my: "မဖြစ်မနေ · PNG, JPEG သို့မဟုတ် WebP · 5 MB အထိ · ကလပ်ရှိ အသင်းအားလုံး အတူသုံးမည်",
   },
   "reg.logo.size": {
     en: "{size} KB · used by all teams in this club",
@@ -314,8 +314,8 @@ export const messages = {
     my: "PNG, JPEG သို့မဟုတ် WebP လိုဂိုကို ရွေးပါ။",
   },
   "reg.err.logoSize": {
-    en: "The logo file must be 1 MB or smaller.",
-    my: "လိုဂိုဖိုင်သည် 1 MB ထက် မကြီးရပါ။",
+    en: "The logo file must be 5 MB or smaller.",
+    my: "လိုဂိုဖိုင်သည် 5 MB ထက် မကြီးရပါ။",
   },
   "reg.err.noTeams": {
     en: "No teams were saved. Please try again.",

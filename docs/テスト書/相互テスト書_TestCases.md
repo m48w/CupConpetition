@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Cross Test Cases / 相互テスト書
 
-- **Version / 版**: 1.9.0 (2026-12-07: Super Admin edits Home content (I-10, I-11); 2026-12-07: match duration and standings rules on Home (I-09); 2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
+- **Version / 版**: 1.10.0 (2026-12-10: contacts optional, logo up to 5 MB (C-05, C-17); 2026-12-07: Super Admin edits Home content (I-10, I-11); 2026-12-07: match duration and standings rules on Home (I-09); 2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
 - **Date / 作成日**: 2026-11-07
 - **Target / 対象**: Velocity Cup 2026 web app (public pages, team & player registration, admin console) / 大会Webアプリ（公開ページ・チーム登録・選手登録・管理画面）
 - **Related / 関連文書**: `docs/仕様書.md`, `docs/試合進行_仕様書.md`, `docs/得点者_仕様書.md`, `docs/グループ分け_仕様書.md`
@@ -110,7 +110,7 @@ Preconditions: use made-up data only. Prepare 2 small logo images (PNG/JPEG/WebP
 | C-02 | Press the submit button with all fields empty.<br>全部空のまま送信する。 | It is not sent. Required fields are shown as errors.<br>送信されない。必須の項目がエラーになる。 | All | | |
 | C-03 | Enter an e-mail without "@" (for example `test.example.com`).<br>「@」の無いメールを入れる。 | An error is shown. It is not sent.<br>エラーが出る。送信されない。 | PC | | |
 | C-04 | Enter letters in the phone field (for example `abc`).<br>電話番号に文字を入れる。 | An error is shown. It is not sent.<br>エラーが出る。送信されない。 | PC | | |
-| C-05 | Choose a logo file over 1 MB, or a PDF/GIF file.<br>1 MB を超える画像、または PDF・GIF を選ぶ。 | It is refused with a message (format or size).<br>メッセージが出て受け付けない（形式・サイズ）。 | PC | | |
+| C-05 | Choose a logo file over 5 MB, or a PDF/GIF file. Then choose a 2–5 MB photo.<br>5 MB を超える画像、または PDF・GIF を選ぶ。そのあと 2〜5 MB の写真を選ぶ。 | It is refused with a message (format or size). The 2–5 MB photo is accepted (it is made small before sending).<br>メッセージが出て受け付けない（形式・サイズ）。2〜5 MB の写真は受け付ける（送る前に小さくする）。 | PC | | |
 | C-06 | Choose a valid logo.<br>正しいロゴを選ぶ。 | A preview of the logo is shown.<br>ロゴのプレビューが出る。 | All | | |
 | C-07 | Switch off: Team name `QA Solo <your initials>`, leader name, phone `0900000xxxx`, `<you>@example.com`, logo. Submit.<br>スイッチはオフのまま、チーム名 `QA Solo <イニシャル>`、Leader 名、電話、メール、ロゴを入れて送信する。 | The complete page shows Club = the team name, Team, Leader and the logo. There is **no** "Register players" button.<br>完了画面に Club（＝チーム名）・Team・Leader・ロゴが出る。「Register players」ボタンは**無い**。 | All | | |
 | C-08 | Register again with the **same team name**.<br>**同じチーム名**でもう一度登録する。 | It is refused: the team name is already registered. Nothing is registered.<br>「登録済み」で断られる。何も登録されない。 | PC | | |
@@ -122,6 +122,7 @@ Preconditions: use made-up data only. Prepare 2 small logo images (PNG/JPEG/WebP
 | C-14 | Enter a 121-character team name.<br>121文字のチーム名を入れる。 | It is refused (max 120 characters).<br>断られる（120文字まで）。 | PC | | |
 | C-15 | Enter `<script>alert(1)</script>` as a team name and register it. Open the Teams page.<br>チーム名に `<script>alert(1)</script>` を入れて登録し、Teams を開く。 | The text is shown as plain text. No pop-up appears.<br>文字としてそのまま出る。ポップアップは出ない。 | PC | | |
 | C-16 | (Production only — Skip on test site) 41st team / after 2026-12-06 23:59:59 JST. Also open `/registration/20261220/verify` and `/members`.<br>（本番だけ。テスト環境では Skip）41チーム目・締め切り後。`/verify`・`/members` も開く。 | "Registration is full" / "Registration is closed" and no form. `/verify` and `/members` go to the form page.<br>「満員」「締め切り」と出てフォームが出ない。`/verify`・`/members` はフォームの画面へ移動する。 | — | Skip | Test site has limits off. / テスト環境は制限なし |
+| C-17 | Register a team with **empty** Leader name, Phone and Email. Then try a wrong e-mail (`abc`) or a short phone (`123`).<br>Leader name・電話・メールを**空**にして登録する。次に、違う形のメール（`abc`）や短い電話（`123`）で試す。 | Empty contacts: registered; the complete page shows no Leader row. Wrong format: refused with a message. In the Teams dialog (Admin) the contact shows "—" and can be saved empty.<br>空なら登録できる（完了画面に Leader の行は出ない）。違う形は断られる。Teams のダイアログ（Admin）では連絡先が「—」で、空のまま保存できる。 | PC, iPhone | | |
 
 ### D. Player registration by Admin (Teams dialog) / Admin による選手登録（Teams のダイアログ）
 
@@ -395,7 +396,7 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 |---|---|---|---|---|---|
 | A. Common layout | 19 | | | | |
 | B. Language | 7 | | | | |
-| C. Team registration | 16 | | | | |
+| C. Team registration | 17 | | | | |
 | D. Player registration (Admin) | 12 | | | | |
 | E. Teams page | 4 | | | | |
 | F. Sign-in and permissions | 9 | | | | |
@@ -414,4 +415,4 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | S. Connection loss | 3 | | | | |
 | T. Devices | 5 | | | | |
 | U. Security | 4 | | | | |
-| **Total / 合計** | **167** | | | | |
+| **Total / 合計** | **168** | | | | |

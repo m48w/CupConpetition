@@ -142,7 +142,9 @@ export function buildTournamentSchedule(teams: Team[]): Match[] {
   if (pairings.length === 0) return [];
   const startMs = Date.parse(TOURNAMENT_START);
   const court3OpensMs = Date.parse(COURT_3_OPENS_AT);
-  const slotStartMs = (slotIndex: number) => startMs + slotIndex * GROUP_MATCH_MINUTES * 60_000;
+  // 1スロット = 12分の試合 + 3分の間隔 = 15分。
+  const slotStartMs = (slotIndex: number) =>
+    startMs + slotIndex * (GROUP_MATCH_MINUTES + MATCH_BREAK_MINUTES) * 60_000;
   const slots = packIntoSlots(pairings, (slotIndex) =>
     slotStartMs(slotIndex) < court3OpensMs ? COURT_COUNT - 1 : COURT_COUNT,
   );
@@ -164,7 +166,8 @@ export function buildTournamentSchedule(teams: Team[]): Match[] {
   );
 
   const knockoutMatches: Match[] = [];
-  let roundStartMs = slotStartMs(slots.length) + (GROUP_MATCH_MINUTES + MATCH_BREAK_MINUTES) * 60_000;
+  // 次のスロットの開始 = 最後のグループ戦の終了から3分後。
+  let roundStartMs = slotStartMs(slots.length);
 
   for (const round of KNOCKOUT_ROUNDS) {
     for (let index = 0; index < round.count; index += 1) {
