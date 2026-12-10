@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { HomeContent, HomeSection, LocalText } from "../../types";
 import { ApiError, requestJson } from "../../utils/http";
-import { HOME_ROWS_MAX, HOME_TEXT_MAX } from "./content";
+import { HOME_ROWS_MAX, HOME_TEXT_MAX, RULE_TEXT_MAX } from "./content";
 
 /** 欄の右上の「Edit」と、編集中のフォームの枠（Save・Cancel・エラー）。Super Admin だけ。英語だけ。 */
 export function SectionEditor<S extends HomeSection>({
@@ -92,29 +92,41 @@ export function TextPairInput({
   label,
   value,
   onChange,
+  multiline = false,
 }: {
   label: string;
   value: LocalText;
   onChange: (next: LocalText) => void;
+  /** 複数行の入力（改行あり・長い文。Competition rules の行）。 */
+  multiline?: boolean;
 }) {
+  const max = multiline ? RULE_TEXT_MAX : HOME_TEXT_MAX;
+  const field = (lang: "en" | "my") => {
+    const props = {
+      "aria-label": `${label} (${lang === "en" ? "English" : "Myanmar"})`,
+      placeholder: lang === "en" ? "English" : "မြန်မာ (optional)",
+      lang: lang === "my" ? "my" : undefined,
+      maxLength: max,
+      value: value[lang],
+    };
+    return multiline ? (
+      <textarea
+        {...props}
+        rows={4}
+        onChange={(event) => onChange({ ...value, [lang]: event.target.value })}
+      />
+    ) : (
+      <input {...props} onChange={(event) => onChange({ ...value, [lang]: event.target.value })} />
+    );
+  };
   return (
-    <div className="home-text-pair">
-      <span className="home-field-label">{label}</span>
-      <input
-        aria-label={`${label} (English)`}
-        placeholder="English"
-        maxLength={HOME_TEXT_MAX}
-        value={value.en}
-        onChange={(event) => onChange({ ...value, en: event.target.value })}
-      />
-      <input
-        aria-label={`${label} (Myanmar)`}
-        placeholder="မြန်မာ (optional)"
-        lang="my"
-        maxLength={HOME_TEXT_MAX}
-        value={value.my}
-        onChange={(event) => onChange({ ...value, my: event.target.value })}
-      />
+    <div className={`home-text-pair${multiline ? " multiline" : ""}`}>
+      <span className="home-field-label">
+        {label}
+        {multiline && <small> (up to {max} characters, line breaks OK)</small>}
+      </span>
+      {field("en")}
+      {field("my")}
     </div>
   );
 }
@@ -286,7 +298,7 @@ export function RulesFields({
       emptyRow={emptyText}
       onChange={setDraft}
       renderRow={(row, update, index) => (
-        <TextPairInput label={`Rule ${index + 1}`} value={row} onChange={update} />
+        <TextPairInput label={`Rule ${index + 1}`} value={row} onChange={update} multiline />
       )}
     />
   );

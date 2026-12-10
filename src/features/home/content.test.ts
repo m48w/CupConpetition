@@ -28,7 +28,7 @@ test("空の行は消し、英語が無い行・長すぎる文・https でな�
   expect(() => validateHomeSection("rules", { rules: [{ en: "", my: "x" }] })).toThrow(
     HomeContentError,
   );
-  expect(() => validateHomeSection("rules", { rules: [{ en: "x".repeat(301), my: "" }] })).toThrow(
+  expect(() => validateHomeSection("rules", { rules: [{ en: "x".repeat(2001), my: "" }] })).toThrow(
     HomeContentError,
   );
   expect(() =>
@@ -37,6 +37,22 @@ test("空の行は消し、英語が無い行・長すぎる文・https でな�
   expect(() =>
     validateHomeSection("rules", {
       rules: Array.from({ length: 21 }, () => ({ en: "x", my: "" })),
+    }),
+  ).toThrow(HomeContentError);
+});
+
+test("Competition rules の行は2000文字まで・改行あり（ほかの欄は300文字まで）", () => {
+  const long = "a".repeat(1980);
+  expect(
+    validateHomeSection("rules", { rules: [{ en: `Line 1\r\nLine 2\n${long}`, my: "" }] })[0].en,
+  ).toBe(`Line 1\nLine 2\n${long}`);
+  expect(() => validateHomeSection("rules", { rules: [{ en: "x".repeat(2001), my: "" }] })).toThrow(
+    HomeContentError,
+  );
+  expect(() =>
+    validateHomeSection("matchRules", {
+      ...DEFAULT_HOME_CONTENT.matchRules,
+      standingsNote: { en: "x".repeat(301), my: "" },
     }),
   ).toThrow(HomeContentError);
 });

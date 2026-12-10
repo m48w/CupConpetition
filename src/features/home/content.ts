@@ -54,11 +54,11 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
       { en: "Goals scored", my: "သွင်းဂိုး" },
       {
         en: "Head-to-head (points, goal difference, goals scored between the tied teams)",
-        my: "တိုက်ရိုက်ယှဉ်ပြိုင်မှု (တူညီနေသော အသင်းများကြားရှိ ရမှတ်၊ ဂိုးကွာခြားချက်၊ သွင်းဂိုး)",
+        my: "ထိပ်တိုက်တွေ့ဆုံမှု",
       },
       {
         en: "If teams are still level, a penalty shoot-out decides the order.",
-        my: "ထိုသို့ပင် တူနေပါက ပင်နယ်တီ ကန်ခြင်းဖြင့် အဆင့်ကို ဆုံးဖြတ်သည်။",
+        my: "နံပါတ် ၄ အထိ တူနေပါက ပင်နယ်တီ ကန်ခြင်းဖြင့် အဆင့်ကို ဆုံးဖြတ်သည်။",
       },
     ],
     standingsNote: {
@@ -69,8 +69,8 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
   rules: [],
   info: {
     date: { en: "Sunday, 20 December 2026", my: "2026 ဒီဇင်ဘာလ 20 ရက် (တနင်္ဂနွေနေ့)" },
-    time: { en: "9:00 – 20:00", my: "9:00 – 20:00" },
-    venueName: { en: "FUT MESSE Ebie", my: "FUT MESSE Ebie (ဧဘီယဲ)" },
+    time: { en: "9:00 – 21:00", my: "9:00 – 21:00" },
+    venueName: { en: "FUT MESSE Ebie", my: "FUT MESSE Ebie" },
     address: {
       en: "8-16 Ebie, Fukushima-ku, Osaka 553-0001, Japan",
       my: "8-16 Ebie, Fukushima-ku, Osaka 553-0001, Japan",
@@ -83,6 +83,8 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
 
 export const HOME_SECTIONS: HomeSection[] = ["matchRules", "rules", "info"];
 export const HOME_TEXT_MAX = 300;
+/** Competition rules の1行は長い文・改行を入れられる（2026-12-10）。 */
+export const RULE_TEXT_MAX = 2000;
 export const HOME_ROWS_MAX = 20;
 
 /** 画面の言語の文。ミャンマー語が空なら英語。 */
@@ -92,19 +94,20 @@ export const pickText = (text: LocalText, lang: "en" | "my") =>
 /** 形が違うときに投げる（サーバーで 400 INVALID_HOME_CONTENT にする）。 */
 export class HomeContentError extends Error {}
 
-const plain = (value: unknown, name: string, required: boolean): string => {
+const plain = (value: unknown, name: string, required: boolean, max = HOME_TEXT_MAX): string => {
   if (typeof value !== "string") throw new HomeContentError(`${name} must be text`);
-  const text = value.trim();
+  // 改行は \n にそろえる（Windows の \r\n も）。
+  const text = value.replace(/\r\n?/g, "\n").trim();
   if (required && !text) throw new HomeContentError(`${name} (English) is required`);
-  if (text.length > HOME_TEXT_MAX) {
-    throw new HomeContentError(`${name} must be ${HOME_TEXT_MAX} characters or fewer`);
+  if (text.length > max) {
+    throw new HomeContentError(`${name} must be ${max} characters or fewer`);
   }
   return text;
 };
 
-const localText = (value: unknown, name: string): LocalText => {
+const localText = (value: unknown, name: string, max = HOME_TEXT_MAX): LocalText => {
   const raw = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
-  return { en: plain(raw.en, name, true), my: plain(raw.my ?? "", name, false) };
+  return { en: plain(raw.en, name, true, max), my: plain(raw.my ?? "", name, false, max) };
 };
 
 /** 文字が1つも入っていない行（追加したまま空の行）。保存しない。 */
@@ -160,7 +163,7 @@ export function validateHomeSection<S extends HomeSection>(
   }
   if (section === "rules") {
     return rows(input.rules, "Competition rules", (row, index) =>
-      localText(row, `Rule ${index + 1}`),
+      localText(row, `Rule ${index + 1}`, RULE_TEXT_MAX),
     ) as HomeContent[S];
   }
   if (section === "info") {

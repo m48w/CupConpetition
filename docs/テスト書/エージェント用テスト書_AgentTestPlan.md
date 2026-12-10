@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Agent Review & Test Plan / エージェント用レビュー・テスト書
 
-- **Version / 版**: 1.5.0 (2026-12-10: optional contacts, 5 MB logo; 2026-12-07: Home content editing; 2026-11-27: team registration switches, Admin player editing in the Teams dialog, member login removed; 2026-11-20: Top Scorers tab on Groups; 2026-11-20: Home/Groups/Knockout text removed, Favorite Team, Facebook button, Matches toolbar in one row, 2nd yellow as one row)
+- **Version / 版**: 1.6.0 (2026-12-10: Competition rules rows up to 2000 characters with line breaks; 2026-12-10: optional contacts, 5 MB logo; 2026-12-07: Home content editing; 2026-11-27: team registration switches, Admin player editing in the Teams dialog, member login removed; 2026-11-20: Top Scorers tab on Groups; 2026-11-20: Home/Groups/Knockout text removed, Favorite Team, Facebook button, Matches toolbar in one row, 2nd yellow as one row)
 - **Date / 作成日**: 2026-11-19
 - **Reader / 読む人**: an AI agent (or developer) who reviews and tests the whole app on a local machine / ローカルでアプリ全体をレビュー・テストする AI エージェント（または開発者）
 - **Target / 対象**: commit `e55edd3` or later on `main` / `main` の `e55edd3` 以降
@@ -339,6 +339,7 @@ Pick these IDs from `GET /api/state` / `GET /api/state` から選ぶ:
 | API-60 | Announcements: create (EN 301 chars → 400), create 4 visible → `GET /api/announcements` returns newest 3; `$SUB1` create → 403 | as written | | |
 | API-61 | `PUT /api/admin/home-content/rules` `{rules:[{en:"x",my:""}]}` without cookie / `$SUB1` / `$SUPER`; `PUT …/info` with `mapUrl: "javascript:alert(1)"`; `PUT …/other` | 401 / 403 / 200 (state `homeContent.rules` updated, version +1); 400 `INVALID_HOME_CONTENT`; 400 | | |
 | API-62 | `POST /api/registration/teams` with empty `representativeName`/`email`/`phone`; with `email: "abc"`; with `phone: "123"`; `PUT /api/admin/teams/<id>` with empty contacts | 201; 400 `INVALID_EMAIL`; 400 `INVALID_PHONE`; 200 | | |
+| API-63 | `PUT /api/admin/home-content/rules` as `$SUPER` with `{rules:[{en:"Line 1\r\nLine 2 …(2000 chars)",my:""}]}`; then with 2001 chars; `PUT …/matchRules` with a 301-char `standingsNote.en` | 200 (saved with `\n`, line breaks kept); 400 `INVALID_HOME_CONTENT` "Rule 1 must be 2000 characters or fewer"; 400 (other fields stay 300) | | |
 
 ---
 
