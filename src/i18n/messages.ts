@@ -77,10 +77,6 @@ export const messages = {
   "home.countdown.seconds": { en: "Seconds", my: "စက္ကန့်" },
   "home.teams.title": { en: "Teams", my: "ပါဝင်သော အသင်းများ" },
   "home.teams.viewAll": { en: "View all teams", my: "အသင်းအားလုံး ကြည့်ရန်" },
-  "home.teams.empty": {
-    en: "Teams will appear here after the groups are decided.",
-    my: "အုပ်စုများ သတ်မှတ်ပြီးနောက် အသင်းများကို ဤနေရာတွင် ပြသပါမည်။",
-  },
   "home.matchRules.title": {
     en: "Match Duration and Group Standings Rules",
     my: "ပွဲချိန်နှင့် အုပ်စု အဆင့်သတ်မှတ်ပုံ",

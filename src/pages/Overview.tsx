@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FixtureCard, isOnPitch, TeamBadge, useTeams } from "../features/tournament";
+import { FixtureCard, isOnPitch, useTeams } from "../features/tournament";
 import { useI18n } from "../i18n/useI18n";
 import { MyTeamCard } from "../features/tournament/components/MyTeamCard";
 import { useMyTeam } from "../features/tournament/hooks/useMyTeam";
@@ -9,6 +9,8 @@ import type { HomeContent, HomeSection, Match, SessionInfo } from "../types";
 import { DEFAULT_HOME_CONTENT, pickText } from "../features/home/content";
 import { MatchRulesFields, RulesFields, SectionEditor } from "../features/home/HomeContentEditors";
 import type { ReactNode } from "react";
+import { ClubLogo } from "../features/registration/ClubLogo";
+import { useRegisteredTeams } from "../features/registration/useRegisteredTeams";
 
 /** Super Admin のときだけ Edit を付ける。 */
 function Editable<S extends HomeSection>({
@@ -66,6 +68,8 @@ export function Overview({
   const content = homeContent ?? DEFAULT_HOME_CONTENT;
   const superadmin = session?.role === "superadmin";
   const teams = useTeams();
+  // Teams 欄は、グループ分けの前も後も登録チームを出す（2026-12-11）。Favorite Team は試合用の teams のまま。
+  const { teams: registeredTeams, failed: registeredFailed } = useRegisteredTeams();
   const live = matches.filter(isOnPitch);
   const { myTeam, chooseMyTeam } = useMyTeam(teams);
   const [now, setNow] = useState(() => Date.now());
@@ -124,15 +128,26 @@ export function Overview({
             {t("home.teams.viewAll")}
           </Link>
         </div>
-        {teams.length === 0 && <p className="muted">{t("home.teams.empty")}</p>}
-        <div className="team-logo-strip" aria-label={t("home.teams.title")}>
-          {teams.map((team) => (
-            <div className="team-logo-tile" key={team.id}>
-              <TeamBadge id={team.id} showName={false} />
-              <span>{team.name}</span>
-            </div>
-          ))}
-        </div>
+        {registeredFailed ? (
+          <p className="registration-error" role="alert">
+            {t("teams.loadError")}
+          </p>
+        ) : registeredTeams?.length === 0 ? (
+          <p className="muted">{t("teams.none")}</p>
+        ) : (
+          <div className="team-logo-strip" aria-label={t("home.teams.title")}>
+            {(registeredTeams ?? []).map((team) => (
+              <div className="team-logo-tile" key={team.id}>
+                <ClubLogo
+                  className="home-team-logo"
+                  logoId={team.logoId}
+                  alt={t("common.logoAlt", { name: team.clubName })}
+                />
+                <span>{team.teamName}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 試合時間と順位の決め方（2026-12-07）。表示だけ。日程・タイマーのデータは変えていない。

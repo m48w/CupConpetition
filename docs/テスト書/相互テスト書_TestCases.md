@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Cross Test Cases / 相互テスト書
 
-- **Version / 版**: 1.11.0 (2026-12-10: long Competition rules with line breaks (I-12); 2026-12-10: contacts optional, logo up to 5 MB (C-05, C-17); 2026-12-07: Super Admin edits Home content (I-10, I-11); 2026-12-07: match duration and standings rules on Home (I-09); 2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
+- **Version / 版**: 1.12.0 (2026-12-11: Home Teams strip shows registered teams (I-13); 2026-12-10: long Competition rules with line breaks (I-12); 2026-12-10: contacts optional, logo up to 5 MB (C-05, C-17); 2026-12-07: Super Admin edits Home content (I-10, I-11); 2026-12-07: match duration and standings rules on Home (I-09); 2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
 - **Date / 作成日**: 2026-11-07
 - **Target / 対象**: Velocity Cup 2026 web app (public pages, team & player registration, admin console) / 大会Webアプリ（公開ページ・チーム登録・選手登録・管理画面）
 - **Related / 関連文書**: `docs/仕様書.md`, `docs/試合進行_仕様書.md`, `docs/得点者_仕様書.md`, `docs/グループ分け_仕様書.md`
@@ -212,6 +212,7 @@ Tell the other testers before starting. / 始める前にほかのテスター�
 | I-10 | Sign in as `superadmin`, open Home. Press "✎ Edit" on "Competition rules", add 2 rules (English + Myanmar), Save. Keep another browser (signed out) on Home.<br>`superadmin` でログインして Home を開く。「Competition rules」の「✎ Edit」で2行（英語・ミャンマー語）を足して Save。別のブラウザー（ログアウト中）で Home を開いておく。 | The rules appear as a numbered list in both browsers without reload; Myanmar shows the Myanmar text (English if empty). Signed out / `subadmin1`: no Edit buttons.<br>両方のブラウザーで再読み込みなしに番号付きで出る。ミャンマー語の画面はミャンマー語（空なら英語）。ログアウト中・`subadmin1` には Edit ボタンが無い。 | PC | | |
 | I-11 | Edit "Match Duration and Group Standings Rules" (change a time, move a row with ↑↓, delete a row) and "Competition Information" (venue, Google Maps URL `http://…`, then `https://…`). Try Cancel once.<br>試合時間・順位の欄（時間を変える、↑↓で動かす、行を消す）と「Competition Information」（会場、地図 URL を `http://…`、次に `https://…`）を直す。Cancel も1回試す。 | Saved changes show at once. `http://` URL is refused with a message. Cancel keeps the old content. The heading says "Competition Information".<br>保存した内容がすぐ出る。`http://` はメッセージで断られる。Cancel で元のまま。見出しは「Competition Information」。 | PC, iPhone | | |
 | I-12 | As `superadmin`, Edit "Competition rules". In Rule 1 write a long text (about 1,500 characters) with 2–3 line breaks, Save. Then try to type more than 2,000 characters.<br>`superadmin` で「Competition rules」の Edit。Rule 1 に改行を2〜3回入れた長い文（1,500文字くらい）を書いて Save。そのあと2,000文字より多く入れてみる。 | Each rule is a multi-line box with "(up to 2000 characters, line breaks OK)". The saved rule keeps the line breaks and stays a numbered item; on a phone it wraps with no sideways scroll. Typing stops at 2,000 characters. Other Home fields still allow 300.<br>各行は複数行のボックスで「(up to 2000 characters, line breaks OK)」と出る。保存した文は改行どおりに出て、番号付きのまま。スマホでも折り返して横にはみ出さない。2,000文字で止まる。ほかの欄は300文字のまま。 | PC, iPhone | | |
+| I-13 | Open Home and look at "Teams". Compare with "View all teams". (Organiser) after "Save groups" in SUPERADMIN SETUP, look again.<br>Home の「Teams」を見る。「View all teams」と比べる。（担当者）SUPERADMIN SETUP で「Save groups」をしたあと、もう一度見る。 | The same registered teams as the Teams page (logo and team name) are shown in a row, before and after the groups are saved. Tapping a team does nothing. On a phone the row scrolls sideways inside the box only. With no registered teams: "No teams have registered yet."<br>グループ分けの前も後も、Teams ページと同じ登録チーム（ロゴとチーム名）が横に並ぶ。押しても何も起きない。スマホでは欄の中だけ横にスクロールする。登録が0なら「No teams have registered yet.」。 | PC, iPhone | | |
 
 ### J. Matches page / Matches 画面
 
@@ -403,7 +404,7 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | F. Sign-in and permissions | 9 | | | | |
 | G. Registration data (CSV) | 2 | | | | |
 | H. Groups and schedule | 12 | | | | |
-| I. Home / My team | 12 | | | | |
+| I. Home / My team | 13 | | | | |
 | J. Matches | 5 | | | | |
 | K. Match control | 11 | | | | |
 | L. Real-time | 4 | | | | |
@@ -416,4 +417,4 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | S. Connection loss | 3 | | | | |
 | T. Devices | 5 | | | | |
 | U. Security | 4 | | | | |
-| **Total / 合計** | **169** | | | | |
+| **Total / 合計** | **170** | | | | |
