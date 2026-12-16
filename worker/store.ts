@@ -9,7 +9,13 @@ import {
 } from "../src/features/tournament/progression";
 import { goalMinute, tracksScorers } from "../src/features/tournament/goals";
 import { elapsedSeconds } from "../src/features/tournament/timer";
-import { buildTournamentSchedule, GROUP_IDS, TBD } from "../src/features/tournament/schedule";
+import {
+  applyMatchTimes,
+  buildTournamentSchedule,
+  GROUP_IDS,
+  MatchTimeError,
+  TBD,
+} from "../src/features/tournament/schedule";
 import {
   DEFAULT_HOME_CONTENT,
   HOME_SECTIONS,
@@ -80,7 +86,10 @@ export type StoreErrorCode =
   | "UNKNOWN_CARD"
   | "INVALID_ANNOUNCEMENT"
   | "UNKNOWN_ANNOUNCEMENT"
-  | "INVALID_HOME_CONTENT";
+  | "INVALID_HOME_CONTENT"
+  | "INVALID_MATCH_TIME"
+  | "MATCH_ALREADY_STARTED"
+  | "MATCH_TIME_OVERLAP";
 
 /** 公開するお知らせの最大件数。 */
 export const MAX_PUBLIC_ANNOUNCEMENTS = 3;
@@ -161,6 +170,8 @@ export interface Store {
   readLogo(id: string): { contentType: string; dataBase64: string } | undefined;
   patchMatch(id: string, patch: Partial<Match>, sampleData?: boolean): TournamentState;
   replaceMatches(matches: Match[], sampleData?: boolean): TournamentState;
+  /** 試合の開始時刻とコートを直す（Super Admin。`applyMatchTimes` の決まり）。 */
+  setMatchTimes(changes: unknown, sampleData?: boolean): TournamentState;
   reset(sampleData?: boolean): TournamentState;
   addTeam(team: Omit<Team, "id">, sampleData?: boolean): TournamentState;
   updateTeam(id: string, team: Omit<Team, "id">, sampleData?: boolean): TournamentState;
@@ -875,6 +886,27 @@ export function createSqlStore(storage: DurableObjectStorage, defaultSampleData 
 
     replaceMatches(matches, sampleData = defaultSampleData) {
       return writeAll(matches, sampleData);
+    },
+
+    setMatchTimes(changes, sampleData = defaultSampleData) {
+      ensureInitialized(sampleData);
+      const all = readMatches();
+      let updated: Match[];
+      try {
+        updated = applyMatchTimes(all, changes);
+      } catch (error) {
+        if (error instanceof MatchTimeError) throw new StoreError(error.message, error.code);
+        throw error;
+      }
+      storage.transactionSync(() => {
+        updated.forEach((match, index) => {
+          if (match !== all[index]) {
+            sql.exec("UPDATE matches SET data = ? WHERE id = ?", JSON.stringify(match), match.id);
+          }
+        });
+        bumpVersion();
+      });
+      return snapshot();
     },
 
     reset(sampleData = defaultSampleData) {

@@ -892,6 +892,47 @@ test("GET /api/registration/status は登録数と締め切りを返す", async 
   });
 });
 
+test("試合の時刻・コート: Super Admin だけが直せ、重なると何も保存しない", async () => {
+  const before = await readState();
+  const target = before.matches.find((m) => m.stage === "FINAL")!;
+  const change = { id: target.id, scheduledStart: "2026-12-20T19:00:00+09:00", court: 2 };
+  const url = "/api/admin/match-times";
+  expect((await call(url, json("PUT", { changes: [change] }))).status).toBe(401);
+  expect((await call(url, json("PUT", { changes: [change] }, court1))).status).toBe(403);
+
+  const saved = await call(url, json("PUT", { changes: [change] }, superadmin));
+  expect(saved.status).toBe(200);
+  const state = (await saved.json()) as TournamentState;
+  expect(state.version).toBeGreaterThan(before.version);
+  expect(state.matches.find((m) => m.id === target.id)).toMatchObject({
+    court: 2,
+    scheduledStart: "2026-12-20T10:00:00.000Z",
+  });
+
+  // 同じコート・同じ時間の試合に重ねると 409 で、何も変わらない。
+  const first = state.matches[0];
+  const other = state.matches.find(
+    (m) => m.court !== first.court && m.scheduledStart === first.scheduledStart,
+  )!;
+  const clash = await call(
+    url,
+    json(
+      "PUT",
+      { changes: [{ id: other.id, scheduledStart: other.scheduledStart, court: first.court }] },
+      superadmin,
+    ),
+  );
+  expect(clash.status).toBe(409);
+  expect(await clash.json()).toMatchObject({ code: "MATCH_TIME_OVERLAP" });
+  expect((await readState()).version).toBe(state.version);
+
+  const bad = await call(url, json("PUT", { changes: [{ ...change, court: 9 }] }, superadmin));
+  expect(bad.status).toBe(400);
+  expect(await bad.json()).toMatchObject({ code: "INVALID_MATCH_TIME" });
+  const unknown = await call(url, json("PUT", { changes: [{ ...change, id: "Z-9" }] }, superadmin));
+  expect(unknown.status).toBe(404);
+});
+
 test("Home の情報: Super Admin だけが欄ごとに保存でき、state で配る", async () => {
   const before = await readState();
   expect(before.homeContent?.matchRules.durations[0].value.en).toBe("12 minutes");

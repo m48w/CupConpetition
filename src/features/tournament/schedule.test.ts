@@ -1,8 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { teams } from "./data";
 import {
+  applyMatchTimes,
   buildTournamentSchedule,
   findCourtConflicts,
+  jstClock,
+  MatchTimeError,
+  matchStartFromClock,
   GROUP_IDS,
   GROUP_MATCH_MINUTES,
   MATCH_BREAK_MINUTES,
@@ -153,4 +157,114 @@ test("チーム数が少なくても（16〜33チーム）、総当たりがそ�
     expect(matches).toHaveLength(expected + 15);
     expect(findCourtConflicts(matches)).toEqual([]);
   }
+});
+
+describe("applyMatchTimes（Super Admin が開始時刻とコートを直す。2026-12-16）", () => {
+  const find = (matches: Match[], id: string) => matches.find((m) => m.id === id)!;
+  const codeOf = (work: () => unknown) => {
+    try {
+      work();
+    } catch (error) {
+      if (error instanceof MatchTimeError) return error.code;
+      throw error;
+    }
+    return "none";
+  };
+  const final = find(schedule, "FINAL-1");
+
+  test("日本時間の HH:MM と大会の日の時刻を行き来できる", () => {
+    expect(matchStartFromClock("09:05")).toBe("2026-12-20T00:05:00.000Z");
+    expect(matchStartFromClock("18:53")).toBe("2026-12-20T09:53:00.000Z");
+    expect(matchStartFromClock("24:00")).toBeNull();
+    expect(matchStartFromClock("9:5")).toBeNull();
+    expect(jstClock(Date.parse("2026-12-20T09:33:00.000Z"))).toBe("18:33");
+  });
+
+  test("直した試合だけ変わり、ほかの試合はそのまま", () => {
+    const updated = applyMatchTimes(schedule, [
+      { id: "FINAL-1", scheduledStart: "2026-12-20T19:00:00+09:00", court: 2 },
+    ]);
+    expect(find(updated, "FINAL-1")).toMatchObject({
+      court: 2,
+      scheduledStart: "2026-12-20T10:00:00.000Z",
+      durationMinutes: final.durationMinutes,
+    });
+    for (const match of updated.filter((m) => m.id !== "FINAL-1")) {
+      expect(match).toBe(find(schedule, match.id));
+    }
+  });
+
+  test("同じコートで重なるときは保存させない（どの試合と重なるかを出す）", () => {
+    const first = schedule[0];
+    const other = schedule.find(
+      (m) => m.court !== first.court && m.scheduledStart === first.scheduledStart,
+    )!;
+    expect(() =>
+      applyMatchTimes(schedule, [
+        { id: other.id, scheduledStart: other.scheduledStart, court: first.court },
+      ]),
+    ).toThrow(/overlaps/);
+    expect(
+      codeOf(() =>
+        applyMatchTimes(schedule, [
+          { id: other.id, scheduledStart: other.scheduledStart, court: first.court },
+        ]),
+      ),
+    ).toBe("MATCH_TIME_OVERLAP");
+  });
+
+  test("2試合の時間をまとめて入れ替えられる", () => {
+    const [a, b] = [
+      schedule[0],
+      schedule.find((m) => m.court === schedule[0].court && m !== schedule[0])!,
+    ];
+    const updated = applyMatchTimes(schedule, [
+      { id: a.id, scheduledStart: b.scheduledStart, court: b.court },
+      { id: b.id, scheduledStart: a.scheduledStart, court: a.court },
+    ]);
+    expect(find(updated, a.id).scheduledStart).toBe(new Date(b.scheduledStart).toISOString());
+    expect(find(updated, b.id).scheduledStart).toBe(new Date(a.scheduledStart).toISOString());
+    expect(findCourtConflicts(updated)).toEqual([]);
+  });
+
+  test("始まった・終わった試合は直せない（同じ値なら何もしない）", () => {
+    const started = schedule.map((m, index) =>
+      index === 0 ? { ...m, status: "LIVE" as const } : m,
+    );
+    const live = started[0];
+    expect(
+      codeOf(() =>
+        applyMatchTimes(started, [
+          { id: live.id, scheduledStart: "2026-12-20T20:00:00+09:00", court: live.court },
+        ]),
+      ),
+    ).toBe("MATCH_ALREADY_STARTED");
+    expect(
+      applyMatchTimes(started, [
+        { id: live.id, scheduledStart: live.scheduledStart, court: live.court },
+      ]),
+    ).toEqual(started);
+  });
+
+  test("形が違う・知らない試合は断る", () => {
+    const ok = { id: "FINAL-1", scheduledStart: "2026-12-20T19:00:00+09:00", court: 1 };
+    expect(codeOf(() => applyMatchTimes(schedule, []))).toBe("INVALID_MATCH_TIME");
+    expect(codeOf(() => applyMatchTimes(schedule, "x"))).toBe("INVALID_MATCH_TIME");
+    expect(codeOf(() => applyMatchTimes(schedule, [{ ...ok, court: 4 }]))).toBe(
+      "INVALID_MATCH_TIME",
+    );
+    expect(codeOf(() => applyMatchTimes(schedule, [{ ...ok, court: 1.5 }]))).toBe(
+      "INVALID_MATCH_TIME",
+    );
+    expect(
+      codeOf(() =>
+        applyMatchTimes(schedule, [{ ...ok, scheduledStart: "2026-12-21T10:00:00+09:00" }]),
+      ),
+    ).toBe("INVALID_MATCH_TIME");
+    expect(codeOf(() => applyMatchTimes(schedule, [{ ...ok, scheduledStart: "soon" }]))).toBe(
+      "INVALID_MATCH_TIME",
+    );
+    expect(codeOf(() => applyMatchTimes(schedule, [ok, ok]))).toBe("INVALID_MATCH_TIME");
+    expect(codeOf(() => applyMatchTimes(schedule, [{ ...ok, id: "Z-9" }]))).toBe("UNKNOWN_MATCH");
+  });
 });

@@ -389,6 +389,13 @@ export async function handleApi(
       return mutated(store.reset(sampleData));
     }
 
+    // 試合の開始時刻とコートを直す（Super Admin だけ。2026-12-16）。
+    if (path === "/api/admin/match-times" && request.method === "PUT") {
+      superadminOnly(identity);
+      const body = (await readJsonBody(request)) as { changes?: unknown };
+      return mutated(store.setMatchTimes(body.changes, sampleData));
+    }
+
     if (path === "/api/matches" && request.method === "PUT") {
       superadminOnly(identity);
       const body = (await readJsonBody(request)) as { matches?: Match[] };
@@ -538,7 +545,9 @@ export async function handleApi(
           ? 404
           : error.code === "DUPLICATE_TEAM" ||
               error.code === "TEAM_IN_USE" ||
-              error.code === "RESULT_LOCKED"
+              error.code === "RESULT_LOCKED" ||
+              error.code === "MATCH_ALREADY_STARTED" ||
+              error.code === "MATCH_TIME_OVERLAP"
             ? 409
             : 400;
       return jsonResponse(status, {

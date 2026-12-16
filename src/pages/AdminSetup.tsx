@@ -31,6 +31,7 @@ import type { CardColor, Match, MatchStatus, SessionInfo, Team } from "../types"
 import { ApiError, requestJson } from "../utils/http";
 import { tournamentScopedUrl } from "../config";
 import { GroupBoard } from "../features/admin/grouping/GroupBoard";
+import { MatchTimesPanel } from "../features/admin/components/MatchTimesPanel";
 
 export function AdminSetup({
   eyebrow,
@@ -142,6 +143,7 @@ export function AdminSetup({
           onGenerateSchedule={setup.createSchedule}
         />
       )}
+      {setup && <MatchTimesPanel matches={matches} teams={currentTeams} disabled={offline} />}
       {setup && (
         <TieDecisions
           teams={currentTeams}

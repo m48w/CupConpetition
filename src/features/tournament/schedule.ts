@@ -57,6 +57,105 @@ export function findCourtConflicts(matches: Match[]): [Match, Match][] {
   return conflicts;
 }
 
+/** 大会の日（日本時間 2026-12-20）の始まり。試合の時刻はこの日の中だけ。 */
+export const TOURNAMENT_DAY_START = "2026-12-20T00:00:00+09:00";
+const DAY_MS = 24 * 60 * 60_000;
+const JST_OFFSET_MS = 9 * 60 * 60_000;
+
+/** Super Admin が直す試合の開始時刻とコート（2026-12-16）。 */
+export interface MatchTimeChange {
+  id: string;
+  scheduledStart: string;
+  court: number;
+}
+
+export type MatchTimeErrorCode =
+  "INVALID_MATCH_TIME" | "UNKNOWN_MATCH" | "MATCH_ALREADY_STARTED" | "MATCH_TIME_OVERLAP";
+
+export class MatchTimeError extends Error {
+  constructor(
+    message: string,
+    readonly code: MatchTimeErrorCode,
+  ) {
+    super(message);
+    this.name = "MatchTimeError";
+  }
+}
+
+/** 日本時間の HH:MM（端末のタイムゾーンに関係なく）。 */
+export const jstClock = (ms: number) => new Date(ms + JST_OFFSET_MS).toISOString().slice(11, 16);
+
+/** 日本時間の HH:MM を、大会の日のその時刻（ISO）にする。形が違えば null。 */
+export function matchStartFromClock(clock: string): string | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(clock.trim());
+  if (!match) return null;
+  const [hours, minutes] = [Number(match[1]), Number(match[2])];
+  if (hours > 23 || minutes > 59) return null;
+  return new Date(Date.parse(TOURNAMENT_DAY_START) + (hours * 60 + minutes) * 60_000).toISOString();
+}
+
+const invalid = (message: string) => new MatchTimeError(message, "INVALID_MATCH_TIME");
+
+/**
+ * 試合の開始時刻とコートを直した、新しい試合の一覧を返す。直すのはその試合だけで、ほかはずらさない。
+ * 始まった・終わった試合は直せない。直した試合が同じコートでほかの試合と重なるときは保存させない
+ * （試合と試合の間の3分は確かめない）。問題があれば MatchTimeError を投げる。
+ */
+export function applyMatchTimes(matches: Match[], input: unknown): Match[] {
+  if (!Array.isArray(input) || input.length === 0) {
+    throw invalid("changes must be a list with at least one match");
+  }
+  if (input.length > matches.length) throw invalid("too many changes");
+  const dayStart = Date.parse(TOURNAMENT_DAY_START);
+  const byId = new Map(matches.map((match) => [match.id, match]));
+  const seen = new Set<string>();
+  const changed = new Map<string, Match>();
+  for (const raw of input) {
+    const item = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+    const id = item.id;
+    if (typeof id !== "string" || !id) throw invalid("each change needs a match id");
+    if (seen.has(id)) throw invalid(`${id} is listed more than once`);
+    seen.add(id);
+    const current = byId.get(id);
+    if (!current) throw new MatchTimeError(`unknown match: ${id}`, "UNKNOWN_MATCH");
+    const court = item.court;
+    if (typeof court !== "number" || !Number.isInteger(court) || court < 1 || court > COURT_COUNT) {
+      throw invalid(`${id}: court must be 1 to ${COURT_COUNT}`);
+    }
+    const startMs = typeof item.scheduledStart === "string" ? Date.parse(item.scheduledStart) : NaN;
+    if (
+      Number.isNaN(startMs) ||
+      startMs % 60_000 !== 0 ||
+      startMs < dayStart ||
+      startMs >= dayStart + DAY_MS
+    ) {
+      throw invalid(`${id}: the start time must be a time on 20 December 2026`);
+    }
+    if (court === current.court && startMs === Date.parse(current.scheduledStart)) continue;
+    if (current.status !== "SCHEDULED") {
+      throw new MatchTimeError(
+        `${id} has already started; its time and court can no longer be changed`,
+        "MATCH_ALREADY_STARTED",
+      );
+    }
+    changed.set(id, { ...current, court, scheduledStart: new Date(startMs).toISOString() });
+  }
+  const updated = matches.map((match) => changed.get(match.id) ?? match);
+  const clash = findCourtConflicts(updated).find(
+    ([a, b]) => changed.has(a.id) || changed.has(b.id),
+  );
+  if (clash) {
+    const span = (match: Match) =>
+      `${jstClock(Date.parse(match.scheduledStart))}–${jstClock(matchEndMs(match))}`;
+    const [a, b] = clash;
+    throw new MatchTimeError(
+      `Court ${a.court}: ${a.id} (${span(a)}) overlaps ${b.id} (${span(b)}).`,
+      "MATCH_TIME_OVERLAP",
+    );
+  }
+  return updated;
+}
+
 function buildGroupPairings(teams: Team[]): Pairing[] {
   const pairings: Pairing[] = [];
   for (const groupId of GROUP_IDS) {

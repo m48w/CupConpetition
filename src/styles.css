@@ -3974,3 +3974,77 @@ footer {
   border-color: var(--ink);
   color: var(--surface);
 }
+
+/* SUPERADMIN SETUP: Match times（2026-12-16） */
+.match-times-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  font-size: 13px;
+}
+.match-times-tools .outline-button {
+  padding: 6px 12px;
+}
+.match-times-tools .outline-button.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.match-times-scroll {
+  max-height: 520px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.match-times-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.match-times-table th,
+.match-times-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+.match-times-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--subtle-2);
+  z-index: 1;
+}
+.match-times-table tr.changed {
+  background: #fef9c3;
+}
+.match-times-changed {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--warn);
+  color: var(--surface);
+  font-size: 10px;
+}
+.admin-panel .match-times-table select {
+  width: auto;
+  padding: 6px 8px;
+}
+.match-times-table .match-times-clock {
+  width: 64px;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font: inherit;
+}
+.match-times-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.match-times-notice {
+  color: var(--live);
+  font-size: 13px;
+}

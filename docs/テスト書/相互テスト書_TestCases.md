@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Cross Test Cases / 相互テスト書
 
-- **Version / 版**: 1.13.0 (2026-12-16: tournament rules on Home, Final 10-minute halves (I-14), "No players" filter on Teams (I-15); 2026-12-11: Home Teams strip shows registered teams (I-13); 2026-12-10: long Competition rules with line breaks (I-12); 2026-12-10: contacts optional, logo up to 5 MB (C-05, C-17); 2026-12-07: Super Admin edits Home content (I-10, I-11); 2026-12-07: match duration and standings rules on Home (I-09); 2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
+- **Version / 版**: 1.14.0 (2026-12-16: Super Admin changes match start times and courts (I-16); 2026-12-16: tournament rules on Home, Final 10-minute halves (I-14), "No players" filter on Teams (I-15); 2026-12-11: Home Teams strip shows registered teams (I-13); 2026-12-10: long Competition rules with line breaks (I-12); 2026-12-10: contacts optional, logo up to 5 MB (C-05, C-17); 2026-12-07: Super Admin edits Home content (I-10, I-11); 2026-12-07: match duration and standings rules on Home (I-09); 2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
 - **Date / 作成日**: 2026-11-07
 - **Target / 対象**: Velocity Cup 2026 web app (public pages, team & player registration, admin console) / 大会Webアプリ（公開ページ・チーム登録・選手登録・管理画面）
 - **Related / 関連文書**: `docs/仕様書.md`, `docs/試合進行_仕様書.md`, `docs/得点者_仕様書.md`, `docs/グループ分け_仕様書.md`
@@ -215,6 +215,7 @@ Tell the other testers before starting. / 始める前にほかのテスター�
 | I-13 | Open Home and look at "Teams". Compare with "View all teams". (Organiser) after "Save groups" in SUPERADMIN SETUP, look again.<br>Home の「Teams」を見る。「View all teams」と比べる。（担当者）SUPERADMIN SETUP で「Save groups」をしたあと、もう一度見る。 | The same registered teams as the Teams page (logo and team name) are shown in a row, before and after the groups are saved. Tapping a team does nothing. On a phone the row scrolls sideways inside the box only. With no registered teams: "No teams have registered yet."<br>グループ分けの前も後も、Teams ページと同じ登録チーム（ロゴとチーム名）が横に並ぶ。押しても何も起きない。スマホでは欄の中だけ横にスクロールする。登録が0なら「No teams have registered yet.」。 | PC, iPhone | | |
 | I-14 | Open Home in English, then in Myanmar. Look at "Competition rules" and "Match Duration". Also on a phone.<br>Home を英語、次にミャンマー語で開く。「Competition rules」と「Match Duration」を見る。スマホでも見る。 | 33 numbered rules in the chosen language (Myanmar shows Myanmar). Rule 1 says "eleven (11) players". Final is "10-minute halves". No sideways scroll on the phone. (If the rules were saved before on this site, the saved rules show instead.)<br>選んだ言語で番号付きのルールが33個出る。ルール1は「eleven (11) players」。Final は「10-minute halves」。スマホで横にはみ出さない。（このサイトで前に Rules を保存していれば、保存した方が出る。） | PC, iPhone | | |
 | I-15 | Open Teams signed out, then as `subadmin1` (and `superadmin`). Press "No players (N)", then press it again.<br>ログアウトで Teams を開く。次に `subadmin1`（と `superadmin`）で開く。「No players (N)」を押し、もう一度押す。 | Signed out: no button. Admin: the button shows the number of teams with 0 players; pressing it shows only those teams, pressing again shows all. After adding a player in the dialog, N goes down.<br>ログアウト: ボタンなし。Admin: ボタンに選手0人のチームの数が出る。押すとそのチームだけ、もう一度押すと全部。モーダルで選手を足すと N が減る。 | PC, iPhone | | |
+| I-16 | (Organiser) As `superadmin`, open SUPERADMIN SETUP → "Match times". Change one match that has not started to a free time (24-hour HH:MM) and another court, "Save changes". Then try to put a match on the same court and time as another match. Also as `subadmin1`.<br>（担当者）`superadmin` で SUPERADMIN SETUP の「Match times」を開く。始まっていない試合を、空いている時刻（24時間の HH:MM）と別のコートにして「Save changes」。次に、ほかの試合と同じコート・同じ時刻にしてみる。`subadmin1` でも開く。 | The saved time and court show at once on Matches, the match page and the admin match list; other matches do not move. The overlap shows "Court N: … overlaps …" and cannot be saved. Started matches have no inputs. `subadmin1` does not see "Match times".<br>保存した時刻とコートが、Matches・試合のページ・管理の試合一覧にすぐ出る。ほかの試合は動かない。重なりは「Court N: … overlaps …」と出て保存できない。始まった試合には入力欄がない。`subadmin1` には「Match times」が出ない。 | PC, iPad | | |
 
 ### J. Matches page / Matches 画面
 
@@ -406,7 +407,7 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | F. Sign-in and permissions | 9 | | | | |
 | G. Registration data (CSV) | 2 | | | | |
 | H. Groups and schedule | 12 | | | | |
-| I. Home / My team | 15 | | | | |
+| I. Home / My team | 16 | | | | |
 | J. Matches | 5 | | | | |
 | K. Match control | 11 | | | | |
 | L. Real-time | 4 | | | | |
@@ -419,4 +420,4 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | S. Connection loss | 3 | | | | |
 | T. Devices | 5 | | | | |
 | U. Security | 4 | | | | |
-| **Total / 合計** | **172** | | | | |
+| **Total / 合計** | **173** | | | | |
