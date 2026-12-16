@@ -95,14 +95,14 @@ describe("buildTournamentSchedule", () => {
     expect(slots.size).toBe(31);
   });
 
-  test("試合時間はグループ12分、R16・準々決勝14分、準決勝20分、決勝30分", () => {
+  test("試合時間はグループ12分、R16・準々決勝14分、準決勝20分、決勝20分（10分ハーフ。2026-12-16）", () => {
     const minutes = (stage: Match["stage"]) =>
       new Set(schedule.filter((m) => m.stage === stage).map((m) => m.durationMinutes));
     expect(minutes("GROUP")).toEqual(new Set([GROUP_MATCH_MINUTES]));
     expect(minutes("R16")).toEqual(new Set([14]));
     expect(minutes("QF")).toEqual(new Set([14]));
     expect(minutes("SF")).toEqual(new Set([20]));
-    expect(minutes("FINAL")).toEqual(new Set([30]));
+    expect(minutes("FINAL")).toEqual(new Set([20]));
   });
 
   test("各ラウンドは前のラウンド終了の3分後に始まる", () => {
@@ -118,9 +118,13 @@ describe("buildTournamentSchedule", () => {
     }
   });
 
-  test("最終試合の終了は 2026-12-20 19:03 JST", () => {
+  test("決勝は 2026-12-20 18:33〜18:53 JST で、最終試合の終了は 18:53", () => {
+    const final = schedule.filter((m) => m.stage === "FINAL");
+    expect(final).toHaveLength(1);
+    expect(final[0].scheduledStart).toBe("2026-12-20T09:33:00.000Z");
+    expect(new Date(matchEndMs(final[0])).toISOString()).toBe("2026-12-20T09:53:00.000Z");
     const finish = Math.max(...schedule.map(matchEndMs));
-    expect(new Date(finish).toISOString()).toBe("2026-12-20T10:03:00.000Z");
+    expect(new Date(finish).toISOString()).toBe("2026-12-20T09:53:00.000Z");
   });
 
   test("同じ入力から常に同じ出力を返す", () => {

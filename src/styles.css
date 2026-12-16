@@ -3960,3 +3960,17 @@ footer {
 .home-field-label small {
   color: var(--muted);
 }
+
+/* Teams: Admin だけの「No players (N)」（2026-12-16） */
+.team-directory-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.no-players-filter.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}

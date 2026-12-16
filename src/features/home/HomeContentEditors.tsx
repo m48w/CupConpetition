@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { HomeContent, HomeSection, LocalText } from "../../types";
 import { ApiError, requestJson } from "../../utils/http";
-import { HOME_ROWS_MAX, HOME_TEXT_MAX, RULE_TEXT_MAX } from "./content";
+import { HOME_ROWS_MAX, HOME_TEXT_MAX, RULE_ROWS_MAX, RULE_TEXT_MAX } from "./content";
 
 /** 欄の右上の「Edit」と、編集中のフォームの枠（Save・Cancel・エラー）。Super Admin だけ。英語だけ。 */
 export function SectionEditor<S extends HomeSection>({
@@ -163,12 +163,15 @@ export function RowsEditor<T>({
   onChange,
   emptyRow,
   renderRow,
+  maxRows = HOME_ROWS_MAX,
 }: {
   title: string;
   rows: T[];
   onChange: (next: T[]) => void;
   emptyRow: () => T;
   renderRow: (row: T, update: (next: T) => void, index: number) => ReactNode;
+  /** 行の上限。Competition rules は40行、ほかは20行。 */
+  maxRows?: number;
 }) {
   const move = (index: number, to: number) => {
     const next = [...rows];
@@ -215,7 +218,7 @@ export function RowsEditor<T>({
           </div>
         </div>
       ))}
-      {rows.length < HOME_ROWS_MAX && (
+      {rows.length < maxRows && (
         <button
           type="button"
           className="outline-button home-add-row"
@@ -297,6 +300,7 @@ export function RulesFields({
       rows={draft}
       emptyRow={emptyText}
       onChange={setDraft}
+      maxRows={RULE_ROWS_MAX}
       renderRow={(row, update, index) => (
         <TextPairInput label={`Rule ${index + 1}`} value={row} onChange={update} multiline />
       )}

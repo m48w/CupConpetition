@@ -1,4 +1,5 @@
 import type { HomeContent, HomeSection, LocalText } from "../../types";
+import { DEFAULT_RULES } from "./defaultRules";
 
 /** Home で Super Admin が編集する3つの欄の最初の中身（保存されていない欄はこれを出す）。 */
 export const DEFAULT_HOME_CONTENT: HomeContent = {
@@ -32,8 +33,8 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
       {
         label: { en: "Final", my: "ဗိုလ်လုပွဲ" },
         value: {
-          en: "15-minute halves",
-          my: "ပိုင်းတစ်ပိုင်း 15 မိနစ်",
+          en: "10-minute halves",
+          my: "ပိုင်းတစ်ပိုင်း 10 မိနစ်",
         },
       },
       {
@@ -66,7 +67,7 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
       my: "အုပ်စုတစ်ခုစီမှ ထိပ်ဆုံး 2 သင်း 16 သင်းအဆင့်သို့ တက်မည်။",
     },
   },
-  rules: [],
+  rules: DEFAULT_RULES,
   info: {
     date: { en: "Sunday, 20 December 2026", my: "2026 ဒီဇင်ဘာလ 20 ရက် (တနင်္ဂနွေနေ့)" },
     time: { en: "9:00 – 21:00", my: "9:00 – 21:00" },
@@ -86,6 +87,8 @@ export const HOME_TEXT_MAX = 300;
 /** Competition rules の1行は長い文・改行を入れられる（2026-12-10）。 */
 export const RULE_TEXT_MAX = 2000;
 export const HOME_ROWS_MAX = 20;
+/** Competition rules は大会ルール33個が入るように40行まで（2026-12-16）。 */
+export const RULE_ROWS_MAX = 40;
 
 /** 画面の言語の文。ミャンマー語が空なら英語。 */
 export const pickText = (text: LocalText, lang: "en" | "my") =>
@@ -118,11 +121,16 @@ const isBlank = (value: unknown): boolean =>
       ? Object.values(value).every(isBlank)
       : value === undefined || value === null;
 
-const rows = <T>(value: unknown, name: string, each: (row: unknown, index: number) => T): T[] => {
+const rows = <T>(
+  value: unknown,
+  name: string,
+  each: (row: unknown, index: number) => T,
+  max = HOME_ROWS_MAX,
+): T[] => {
   if (!Array.isArray(value)) throw new HomeContentError(`${name} must be a list`);
   const filled = value.filter((row) => !isBlank(row));
-  if (filled.length > HOME_ROWS_MAX) {
-    throw new HomeContentError(`${name} can have up to ${HOME_ROWS_MAX} rows`);
+  if (filled.length > max) {
+    throw new HomeContentError(`${name} can have up to ${max} rows`);
   }
   return filled.map(each);
 };
@@ -162,8 +170,11 @@ export function validateHomeSection<S extends HomeSection>(
     } as HomeContent[S];
   }
   if (section === "rules") {
-    return rows(input.rules, "Competition rules", (row, index) =>
-      localText(row, `Rule ${index + 1}`, RULE_TEXT_MAX),
+    return rows(
+      input.rules,
+      "Competition rules",
+      (row, index) => localText(row, `Rule ${index + 1}`, RULE_TEXT_MAX),
+      RULE_ROWS_MAX,
     ) as HomeContent[S];
   }
   if (section === "info") {

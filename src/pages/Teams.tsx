@@ -22,6 +22,11 @@ export function Teams({ session }: { session: SessionInfo | null }) {
   const [adminTeams, setAdminTeams] = useState<AdminTeam[] | null>(null);
   const [editing, setEditing] = useState(false);
   const adminTeam = adminTeams?.find((team) => team.id === selectedId) ?? null;
+  // Admin だけ: 選手が0人のチームに絞り込む（2026-12-16）。保存しない。
+  const [onlyNoPlayers, setOnlyNoPlayers] = useState(false);
+  const noPlayerTeams = registeredTeams.filter((team) => team.members.length === 0);
+  const showNoPlayers = Boolean(session) && onlyNoPlayers;
+  const visibleTeams = showNoPlayers ? noPlayerTeams : registeredTeams;
 
   const loadAdminTeams = useCallback(async () => {
     const result = await requestJson<{ teams: AdminTeam[] }>("/api/admin/teams");
@@ -63,15 +68,29 @@ export function Teams({ session }: { session: SessionInfo | null }) {
       <section className="team-directory-section">
         <div className="section-heading">
           <h2>{t("teams.registered.title")}</h2>
-          <span className="muted">{t("common.teams", { count: registeredTeams.length })}</span>
+          <div className="team-directory-tools">
+            <span className="muted">{t("common.teams", { count: registeredTeams.length })}</span>
+            {session && !registrationError && loaded && (
+              <button
+                type="button"
+                className={`outline-button no-players-filter${showNoPlayers ? " active" : ""}`}
+                aria-pressed={showNoPlayers}
+                onClick={() => setOnlyNoPlayers((value) => !value)}
+              >
+                No players ({noPlayerTeams.length})
+              </button>
+            )}
+          </div>
         </div>
         {registrationError ? (
           <p className="registration-error" role="alert">
             {t(registrationError)}
           </p>
-        ) : registeredTeams.length ? (
+        ) : showNoPlayers && visibleTeams.length === 0 ? (
+          <p className="empty-state">All teams have players.</p>
+        ) : visibleTeams.length ? (
           <div className="team-directory">
-            {registeredTeams.map((team) => (
+            {visibleTeams.map((team) => (
               <button
                 className="team-directory-card registered-team-card"
                 key={team.id}

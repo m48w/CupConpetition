@@ -1,6 +1,7 @@
 import { env, exports } from "cloudflare:workers";
 import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { beforeAll, beforeEach, expect, test } from "vitest";
+import { DEFAULT_HOME_CONTENT } from "../src/features/home/content";
 import type { Match, ServerMessage, TournamentState } from "../src/types";
 import worker from "./index";
 import { RegistrationStore } from "./registration";
@@ -894,7 +895,9 @@ test("GET /api/registration/status は登録数と締め切りを返す", async 
 test("Home の情報: Super Admin だけが欄ごとに保存でき、state で配る", async () => {
   const before = await readState();
   expect(before.homeContent?.matchRules.durations[0].value.en).toBe("12 minutes");
-  expect(before.homeContent?.rules).toEqual([]);
+  // 保存していない Rules は最初の中身（大会ルール33個。2026-12-16）。
+  expect(before.homeContent?.rules).toEqual(DEFAULT_HOME_CONTENT.rules);
+  expect(before.homeContent?.rules).toHaveLength(33);
   const body = { rules: [{ en: "Fair play", my: "" }] };
   expect((await call("/api/admin/home-content/rules", json("PUT", body))).status).toBe(401);
   expect((await call("/api/admin/home-content/rules", json("PUT", body, court1))).status).toBe(403);

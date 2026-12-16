@@ -213,6 +213,7 @@ npm run dev -- --host 0.0.0.0 --port 4173
 - 翻訳は `src/i18n/messages.ts`、Home の下の大会情報・問い合わせ先は `src/content/info.ts` を直す。
 - Home の Competition rules は1行2000文字まで・改行あり（上限は `src/features/home/content.ts` の `RULE_TEXT_MAX`）。ほかの欄は `HOME_TEXT_MAX`（300）。
 - チームのテーブルは2つ: `registration_teams`（登録フォーム。Teams ページと Home の Teams 欄が読む）と `teams`（試合用。SUPERADMIN SETUP の Save groups で入る。Favorite Team・試合・順位表が読む）。
+- 大会ルール（Competition rules の最初の中身）は `src/features/home/defaultRules.ts`。本番で Rules を保存済みならそちらが優先（Data Studio の `home_content` で確認）。
 - gitで改行コードの差分が出る場合は `core.autocrlf` の設定を確認する（Windows で作業しているため）。
 
 ## 次の候補

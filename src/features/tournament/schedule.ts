@@ -27,7 +27,7 @@ const KNOCKOUT_ROUNDS = [
   { stage: "R16", count: 8, minutes: 7 * 2, sourcePrefix: null },
   { stage: "QF", count: 4, minutes: 7 * 2, sourcePrefix: "R16" },
   { stage: "SF", count: 2, minutes: 10 * 2, sourcePrefix: "QF" },
-  { stage: "FINAL", count: 1, minutes: 15 * 2, sourcePrefix: "SF" },
+  { stage: "FINAL", count: 1, minutes: 10 * 2, sourcePrefix: "SF" },
 ] as const;
 
 interface Pairing {
