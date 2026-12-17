@@ -2,7 +2,8 @@ import { messages, type MessageKey } from "./messages";
 
 export type Lang = "en" | "my";
 export const LANGS: readonly Lang[] = ["en", "my"];
-export const DEFAULT_LANG: Lang = "en";
+/** 言語を選んでいない人の言語（2026-12-17 に英語からミャンマー語へ）。選んだ言語は保存して、そのまま使う。 */
+export const DEFAULT_LANG: Lang = "my";
 export const LANG_STORAGE_KEY = "vc.lang";
 
 export type MessageVars = Record<string, string | number>;

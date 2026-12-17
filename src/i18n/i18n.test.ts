@@ -44,18 +44,20 @@ test("ミャンマー語を選ぶとミャンマー語、無ければ英語", ()
   expect(translate("my", "common.group", { id: "B" })).toContain("B");
 });
 
-test("保存した言語を読む。読めない・不明なら英語", () => {
+test("保存した言語を読む。読めない・不明ならミャンマー語（2026-12-17 から）", () => {
   expect(readStoredLang({ getItem: () => "my" })).toBe("my");
-  expect(readStoredLang({ getItem: () => "ja" })).toBe("en");
-  expect(readStoredLang({ getItem: () => null })).toBe("en");
+  // 前に英語を選んだ人は英語のまま。
+  expect(readStoredLang({ getItem: () => "en" })).toBe("en");
+  expect(readStoredLang({ getItem: () => "ja" })).toBe("my");
+  expect(readStoredLang({ getItem: () => null })).toBe("my");
   expect(
     readStoredLang({
       getItem: () => {
         throw new Error("blocked");
       },
     }),
-  ).toBe("en");
-  expect(readStoredLang(undefined)).toBe("en");
+  ).toBe("my");
+  expect(readStoredLang(undefined)).toBe("my");
 });
 
 test("サーバーのエラーコードを文のキーにする", () => {

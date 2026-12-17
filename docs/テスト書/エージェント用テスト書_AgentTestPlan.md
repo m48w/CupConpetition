@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Agent Review & Test Plan / エージェント用レビュー・テスト書
 
-- **Version / 版**: 1.9.0 (2026-12-16: Super Admin match times (API-64, UI-02e); 2026-12-16: tournament rules as default Competition rules, rules up to 40 rows, Final 20 minutes, Teams "No players" filter; 2026-12-11: Home teams strip uses registered teams; 2026-12-10: Competition rules rows up to 2000 characters with line breaks; 2026-12-10: optional contacts, 5 MB logo; 2026-12-07: Home content editing; 2026-11-27: team registration switches, Admin player editing in the Teams dialog, member login removed; 2026-11-20: Top Scorers tab on Groups; 2026-11-20: Home/Groups/Knockout text removed, Favorite Team, Facebook button, Matches toolbar in one row, 2nd yellow as one row)
+- **Version / 版**: 1.10.0 (2026-12-17: Myanmar is the first language, "Add to home screen" removed, Register button hidden; 2026-12-16: Super Admin match times (API-64, UI-02e); 2026-12-16: tournament rules as default Competition rules, rules up to 40 rows, Final 20 minutes, Teams "No players" filter; 2026-12-11: Home teams strip uses registered teams; 2026-12-10: Competition rules rows up to 2000 characters with line breaks; 2026-12-10: optional contacts, 5 MB logo; 2026-12-07: Home content editing; 2026-11-27: team registration switches, Admin player editing in the Teams dialog, member login removed; 2026-11-20: Top Scorers tab on Groups; 2026-11-20: Home/Groups/Knockout text removed, Favorite Team, Facebook button, Matches toolbar in one row, 2nd yellow as one row)
 - **Date / 作成日**: 2026-11-19
 - **Reader / 読む人**: an AI agent (or developer) who reviews and tests the whole app on a local machine / ローカルでアプリ全体をレビュー・テストする AI エージェント（または開発者）
 - **Target / 対象**: commit `e55edd3` or later on `main` / `main` の `e55edd3` 以降
@@ -212,7 +212,7 @@ For each line, check `docs/仕様書.md` (section in brackets) against the code 
 |---|---|---|---|---|
 | SP-01 | `/` → 302 to `/20261220/`; `/20261220` → 308 to `/20261220/`; `/superadmin`, `/subadmin` → `/20261220/admin`; `/u/<token>` → 301 or 404 | 3.2, 14 | | |
 | SP-02 | Screen list and routes (incl. `/standings` → `/groups`, `/bracket` → `/knockout`, `/info` → `/`, `/admin/setup` → `/admin/dashboard`, unknown `/admin/*` → 404 after login) | 3.2, 14.2 | | |
-| SP-03 | Header: logo, title, PC right side language + Register; ≤ 900px ☰ menu with Register, language, Add to home screen; menu closes on navigation, Esc, outside tap | 3.1 | | |
+| SP-03 | Header: logo, title, PC right side language only; ≤ 900px ☰ menu with the language switch only (no Register while `SHOW_REGISTER_BUTTON` is false, no Add to home screen); menu closes on navigation, Esc, outside tap; `/registration/20261220/` still opens | 3.1 | | |
 | SP-04 | Colours: white/black, colour only for LIVE (green), errors (red), warnings/PK/test bar (yellow) | 3.1 | | |
 | SP-05 | Footer is only `Copyright © 2026 M48W` | 3.1 | | |
 | SP-06 | Page headings hidden (`.sr-only`), side buttons/short texts kept | 3.1 | | |
@@ -220,7 +220,7 @@ For each line, check `docs/仕様書.md` (section in brackets) against the code 
 | SP-08 | Live icon green while a match is LIVE | 3.1, 6 | | |
 | SP-09 | PWA: manifest starts at `/20261220/`, `sw.js` caches nothing | 3.1 | | |
 | SP-10 | Home: countdown until 2026-12-20 09:00 JST, "first match at 9:00"; info section; teams strip; rules section | 3.3 | | |
-| SP-11 | Language EN/Myanmar, saved in `vc.lang`, `<html lang>` changes, admin and names not translated, server errors translated by `code` | 3.4 | | |
+| SP-11 | Language EN/Myanmar, Myanmar when nothing is saved (`DEFAULT_LANG`), saved in `vc.lang`, `<html lang>` changes, admin and names not translated, server errors translated by `code` | 3.4 | | |
 | SP-12 | My team (`vc.myTeam.<id>`): next match + group rank; reset if the team no longer exists; Matches team select starts with it | 3.5 | | |
 | SP-13 | Announcements: EN required ≤ 300, MY optional ≤ 300, Info/Warning, newest 3 shown, dismiss per device, real-time | 3.5 | | |
 | SP-14 | CSV columns and escaping | 3.5 | | |

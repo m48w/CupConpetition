@@ -16,23 +16,6 @@ export const messages = {
   "menu.open": { en: "Open menu", my: "မီနူး ဖွင့်ရန်" },
   "menu.close": { en: "Close menu", my: "မီနူး ပိတ်ရန်" },
   "menu.title": { en: "Menu", my: "မီနူး" },
-  "install.button": { en: "Add to home screen", my: "ပင်မစာမျက်နှာသို့ ထည့်ရန်" },
-  "install.hint": {
-    en: "Open the tournament app from your home screen, like other apps.",
-    my: "အခြားအက်ပ်များကဲ့သို့ ပင်မစာမျက်နှာမှ ပြိုင်ပွဲအက်ပ်ကို ဖွင့်နိုင်ပါသည်။",
-  },
-  "install.ios": {
-    en: "On iPhone or iPad: tap the Share button (□↑) in Safari, then tap “Add to Home Screen”.",
-    my: "iPhone သို့မဟုတ် iPad တွင်: Safari ရှိ Share ခလုတ် (□↑) ကို နှိပ်ပြီး “Add to Home Screen” ကို နှိပ်ပါ။",
-  },
-  "install.other": {
-    en: "Open your browser menu and choose “Install app” or “Add to Home screen”.",
-    my: "ဘရောက်ဇာ မီနူးကို ဖွင့်ပြီး “Install app” သို့မဟုတ် “Add to Home screen” ကို ရွေးပါ။",
-  },
-  "install.done": {
-    en: "The app is on your home screen.",
-    my: "အက်ပ်ကို ပင်မစာမျက်နှာသို့ ထည့်ပြီးပါပြီ။",
-  },
   "app.register": { en: "Register", my: "စာရင်းသွင်းရန်" },
   "lang.label": { en: "Language", my: "ဘာသာစကား" },
   "common.group": { en: "Group {id}", my: "အုပ်စု {id}" },

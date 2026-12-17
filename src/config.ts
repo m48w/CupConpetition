@@ -1,6 +1,8 @@
 export const EVENT_BASE_PATH = "/20261220";
 export const REGISTRATION_BASE_PATH = "/registration/20261220";
 export const DEFAULT_TOURNAMENT_ID = "20261220";
+/** ヘッダーの「Register」ボタン。登録の受付が終わったので出さない（2026-12-17）。出すときは true。 */
+export const SHOW_REGISTER_BUTTON = false;
 
 /** 暗号化URL（/u/トークン）の先頭部分。ここからは大会IDを読めない。 */
 const ENCRYPTED_ROUTE_SEGMENT = "u";

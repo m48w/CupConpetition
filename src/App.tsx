@@ -18,7 +18,7 @@ import { Overview } from "./pages/Overview";
 import { SubAdmin } from "./pages/SubAdmin";
 import { SuperAdmin } from "./pages/SuperAdmin";
 import { TeamDetail, Teams } from "./pages/Teams";
-import { getTournamentId, REGISTRATION_BASE_PATH } from "./config";
+import { getTournamentId, REGISTRATION_BASE_PATH, SHOW_REGISTER_BUTTON } from "./config";
 import { EVENT_LOGO_SRC } from "./components/ui/brand";
 import { AnnouncementBar } from "./components/ui/AnnouncementBar";
 import { HeaderMenu } from "./components/ui/HeaderMenu";
@@ -148,9 +148,11 @@ function App() {
           {/* PC: ボタンを並べる。スマホ・タブレット: ☰ メニューにまとめる。 */}
           <div className="admin-links header-actions-desktop">
             <LanguageSwitch />
-            <a href={`${REGISTRATION_BASE_PATH}/`} className="admin-toggle header-reg-btn">
-              {t("app.register")}
-            </a>
+            {SHOW_REGISTER_BUTTON && (
+              <a href={`${REGISTRATION_BASE_PATH}/`} className="admin-toggle header-reg-btn">
+                {t("app.register")}
+              </a>
+            )}
           </div>
           <HeaderMenu />
         </header>

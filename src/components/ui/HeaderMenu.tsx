@@ -1,38 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { REGISTRATION_BASE_PATH } from "../../config";
+import { REGISTRATION_BASE_PATH, SHOW_REGISTER_BUTTON } from "../../config";
 import { useI18n } from "../../i18n/useI18n";
 import { LanguageSwitch } from "./LanguageSwitch";
-import { useInstallPrompt } from "./useInstallPrompt";
-
-/** 「ホーム画面に追加」。ブラウザによってボタンか手順を出す。 */
-function InstallItem() {
-  const { t } = useI18n();
-  const { state, install } = useInstallPrompt();
-  if (state === "installed") return <p className="header-menu-note">{t("install.done")}</p>;
-  return (
-    <div className="header-menu-install">
-      {state === "available" ? (
-        <button type="button" className="outline-button" onClick={() => void install()}>
-          ＋ {t("install.button")}
-        </button>
-      ) : (
-        <strong>＋ {t("install.button")}</strong>
-      )}
-      <p className="header-menu-note">
-        {state === "ios"
-          ? t("install.ios")
-          : state === "manual"
-            ? t("install.other")
-            : t("install.hint")}
-      </p>
-    </div>
-  );
-}
 
 /**
  * スマホ・タブレット（幅900px以下）のヘッダーの ☰ メニュー。
- * 中身: Register、言語切り替え、ホーム画面に追加。PC では表示しない（CSS）。
+ * 中身: 言語切り替え（Register は SHOW_REGISTER_BUTTON のときだけ）。PC では表示しない（CSS）。
+ * 「ホーム画面に追加」は 2026-12-17 に削除した。
  */
 export function HeaderMenu() {
   const { t } = useI18n();
@@ -86,14 +61,15 @@ export function HeaderMenu() {
           role="dialog"
           aria-label={t("menu.title")}
         >
-          <a href={`${REGISTRATION_BASE_PATH}/`} className="primary-button header-menu-register">
-            {t("app.register")}
-          </a>
+          {SHOW_REGISTER_BUTTON && (
+            <a href={`${REGISTRATION_BASE_PATH}/`} className="primary-button header-menu-register">
+              {t("app.register")}
+            </a>
+          )}
           <div className="header-menu-row">
             <span>{t("lang.label")}</span>
             <LanguageSwitch />
           </div>
-          <InstallItem />
         </div>
       )}
     </div>
