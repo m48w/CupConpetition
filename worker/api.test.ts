@@ -892,6 +892,26 @@ test("GET /api/registration/status は登録数と締め切りを返す", async 
   });
 });
 
+test("試合・グループの CSV: Super Admin だけ、BOM付き（2026-12-19）", async () => {
+  for (const kind of ["matches", "groups"]) {
+    const url = `/api/admin/${kind}.csv`;
+    expect((await call(url)).status).toBe(401);
+    expect((await call(url, { headers: { cookie: court1 } })).status).toBe(403);
+    const response = await call(url, { headers: { cookie: superadmin } });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("text/csv; charset=utf-8");
+    expect(response.headers.get("content-disposition")).toBe(
+      `attachment; filename="velocity-cup-${kind}-test.csv"`,
+    );
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    const text = new TextDecoder().decode(bytes);
+    const lines = text.trim().split("\r\n");
+    expect(lines[0]).toContain(kind === "matches" ? "Match,Stage,Group" : "Group,Position,Team");
+    expect(lines).toHaveLength(kind === "matches" ? 96 : 41);
+  }
+});
+
 test("試合の時刻・コート: Super Admin だけが直せ、重なると何も保存しない", async () => {
   const before = await readState();
   const target = before.matches.find((m) => m.stage === "FINAL")!;

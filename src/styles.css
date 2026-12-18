@@ -4029,3 +4029,10 @@ footer {
   color: var(--live);
   font-size: 13px;
 }
+
+/* SUPERADMIN SETUP: Matches CSV・Groups CSV（2026-12-19） */
+.csv-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}

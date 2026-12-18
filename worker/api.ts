@@ -1,6 +1,6 @@
 import type { CardColor, HomeSection, Match, Stage, TournamentState } from "../src/types";
 import type { Identity } from "./auth";
-import { registrationRows, toCsv } from "./csv";
+import { groupRows, matchRows, registrationRows, toCsv } from "./csv";
 import { jsonResponse } from "./http";
 import { RegistrationError, type RegistrationStore } from "./registration";
 import { GROUP_IDS } from "../src/features/tournament/schedule";
@@ -131,15 +131,23 @@ export async function handleApi(
       );
     }
 
-    if (path === "/api/admin/registrations.csv" && request.method === "GET") {
+    // CSV（Super Admin だけ）。登録データ、試合（2026-12-19）、グループの順位表（2026-12-19）。
+    const csvTarget = path.match(/^\/api\/admin\/(registrations|matches|groups)\.csv$/);
+    if (csvTarget && request.method === "GET") {
       superadminOnly(identity);
-      const teams = registrations.listAdminTeams();
+      const kind = csvTarget[1];
+      const rows =
+        kind === "registrations"
+          ? registrationRows(registrations.listAdminTeams())
+          : kind === "matches"
+            ? matchRows(store.read(sampleData))
+            : groupRows(store.read(sampleData));
       const tournamentId = request.headers.get("x-tournament-id") ?? "20261220";
-      return new Response(toCsv(registrationRows(teams)), {
+      return new Response(toCsv(rows), {
         status: 200,
         headers: {
           "content-type": "text/csv; charset=utf-8",
-          "content-disposition": `attachment; filename="velocity-cup-registrations-${tournamentId}.csv"`,
+          "content-disposition": `attachment; filename="velocity-cup-${kind}-${tournamentId}.csv"`,
           "cache-control": "no-store",
         },
       });

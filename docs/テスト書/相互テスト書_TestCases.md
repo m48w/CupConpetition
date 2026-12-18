@@ -1,6 +1,6 @@
 # Velocity Cup 2026 — Cross Test Cases / 相互テスト書
 
-- **Version / 版**: 1.15.0 (2026-12-17: Myanmar first, no "Add to home screen", no Register button (A-05, A-12, A-14, B-01); 2026-12-16: Super Admin changes match start times and courts (I-16); 2026-12-16: tournament rules on Home, Final 10-minute halves (I-14), "No players" filter on Teams (I-15); 2026-12-11: Home Teams strip shows registered teams (I-13); 2026-12-10: long Competition rules with line breaks (I-12); 2026-12-10: contacts optional, logo up to 5 MB (C-05, C-17); 2026-12-07: Super Admin edits Home content (I-10, I-11); 2026-12-07: match duration and standings rules on Home (I-09); 2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
+- **Version / 版**: 1.16.0 (2026-12-19: Matches CSV and Groups CSV (G-03, G-04); 2026-12-17: Myanmar first, no "Add to home screen", no Register button (A-05, A-12, A-14, B-01); 2026-12-16: Super Admin changes match start times and courts (I-16); 2026-12-16: tournament rules on Home, Final 10-minute halves (I-14), "No players" filter on Teams (I-15); 2026-12-11: Home Teams strip shows registered teams (I-13); 2026-12-10: long Competition rules with line breaks (I-12); 2026-12-10: contacts optional, logo up to 5 MB (C-05, C-17); 2026-12-07: Super Admin edits Home content (I-10, I-11); 2026-12-07: match duration and standings rules on Home (I-09); 2026-11-27: team registration switches and per-team logos (C), players registered by Admin in the Teams dialog (D), Team registrations page removed, CSV in SUPERADMIN SETUP (G); 2026-11-20: Top Scorers moved to a tab on Groups (O-11, O-19); 2026-11-20: less text on Home / Groups / Knockout, Favorite Team, Facebook in Contact, Matches toolbar in one line, 2nd yellow shown as yellow+red in one row; 2026-11-19: cards only for registered players, card shape without text, 2nd yellow → red, back numbers in a circle O-13〜O-18; 2026-11-19: yellow/red cards O-13〜O-15; 2026-11-18: same card everywhere, switches for Groups / All matches, no Details text, no page heading text, group colours, next match in admin / カードUI改善に合わせて更新)
 - **Date / 作成日**: 2026-11-07
 - **Target / 対象**: Velocity Cup 2026 web app (public pages, team & player registration, admin console) / 大会Webアプリ（公開ページ・チーム登録・選手登録・管理画面）
 - **Related / 関連文書**: `docs/仕様書.md`, `docs/試合進行_仕様書.md`, `docs/得点者_仕様書.md`, `docs/グループ分け_仕様書.md`
@@ -176,6 +176,8 @@ Precondition: your team from C-07. Sign in as `subadmin1` or `superadmin` in the
 |---|---|---|---|---|---|
 | G-01 | In SUPERADMIN SETUP, press "Download CSV". Open it in Excel.<br>SUPERADMIN SETUP の「Download CSV」で落とし、Excel で開く。 | Columns: Club, Team, Leader, Email, Phone, Player, Back number, Registered at. 1 row per player. Myanmar/Japanese letters are not broken. A value starting with `=` starts with `'`.<br>列が正しい。1行=1選手。文字化けしない。`=` で始まる値は先頭に `'` が付く。 | PC | | |
 | G-02 | As `subadmin1`, look for "Download CSV".<br>`subadmin1` で「Download CSV」を探す。 | Not shown.<br>出ない。 | PC | | |
+| G-03 | As `superadmin`, in SUPERADMIN SETUP press "Matches CSV". Open it in Excel.<br>`superadmin` で SUPERADMIN SETUP の「Matches CSV」を押し、Excel で開く。 | One row per match in time order: Match, Stage, Group, Court, Date, Start, End (Japan time), Home, Away, scores (empty before the match starts), PK, Status. No broken letters. Undecided teams are "TBD".<br>1行 = 1試合、時刻の順。Match・Stage・Group・Court・Date・Start・End（日本時間）・Home・Away・スコア（始まる前は空）・PK・Status。文字化けなし。未定のチームは「TBD」。 | PC | | |
+| G-04 | Press "Groups CSV". Compare with the Groups page. As `subadmin1`, look for the two buttons.<br>「Groups CSV」を押し、Groups ページと比べる。`subadmin1` で2つのボタンを探す。 | Standings of groups A–H, same order and numbers as the Groups page (negative goal difference is a number). `subadmin1` does not see the buttons.<br>Group A〜H の順位表。Groups ページと同じ順番・数（マイナスの得失点差も数）。`subadmin1` にはボタンが無い。 | PC | | |
 
 ### H. Groups and schedule (Super Admin only) / グループ分けと試合作成（Super Admin 担当だけ）
 
@@ -405,7 +407,7 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | D. Player registration (Admin) | 12 | | | | |
 | E. Teams page | 4 | | | | |
 | F. Sign-in and permissions | 9 | | | | |
-| G. Registration data (CSV) | 2 | | | | |
+| G. Registration data (CSV) | 4 | | | | |
 | H. Groups and schedule | 12 | | | | |
 | I. Home / My team | 16 | | | | |
 | J. Matches | 5 | | | | |
@@ -420,4 +422,4 @@ Copy this table for each `NG`. / `NG` ごとにこの表をコピーして書く
 | S. Connection loss | 3 | | | | |
 | T. Devices | 5 | | | | |
 | U. Security | 4 | | | | |
-| **Total / 合計** | **173** | | | | |
+| **Total / 合計** | **175** | | | | |

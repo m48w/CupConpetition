@@ -329,6 +329,27 @@ export function AdminSetup({
             >
               Download CSV
             </a>
+            <h3>Matches and groups</h3>
+            <p>
+              Matches: one row per match (Japan time, scores, penalties, status). Groups: the
+              standings of groups A–H (one row per team).
+            </p>
+            <div className="csv-buttons">
+              <a
+                className="outline-button"
+                href={tournamentScopedUrl("/api/admin/matches.csv")}
+                download
+              >
+                Matches CSV
+              </a>
+              <a
+                className="outline-button"
+                href={tournamentScopedUrl("/api/admin/groups.csv")}
+                download
+              >
+                Groups CSV
+              </a>
+            </div>
           </section>
         )}
       </div>
